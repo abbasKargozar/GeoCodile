@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+python-multipart
+pandas
+xlrd>=2.0.2
+openpyxl>=3.1.5
+odfpy
+pdfplumber
+pyrolite>=0.3.9,<0.4
+arabic-reshaper>=3.0,<4
+python-bidi>=0.6,<1

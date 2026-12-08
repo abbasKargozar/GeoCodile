@@ -9,9 +9,17 @@ env/
 __pycache__/
 *.pyc
 *.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # Environment variables (Secrets & Configs)
 .env
+.env.*
+!.env.example
+
+# Node.js dependencies
+node_modules/
 
 # Database
 *.db
@@ -26,3 +34,11 @@ __pycache__/
 
 Geocodile.html
 .geocodile
+
+# Desktop build output
+src-tauri/target/
+src-tauri/binaries/
+src-tauri/gen/schemas/
+build/
+dist/
+*.spec

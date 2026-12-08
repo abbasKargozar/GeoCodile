@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <link rel="stylesheet" href="./Style/stylish.css">
-    <link rel="stylesheet" href="./Style/main.css">
+    <link rel="stylesheet" href="./Style/main.css?v=sheet-controls2">
 
     <script src="./Script/ThemeManager.js"></script>
     <script src="./Script/MenuController.js" defer></script>
@@ -10,7 +10,14 @@
     <script src="./Script/manager.js" defer></script>
     <script src="./Script/header.js" defer></script>
     <script src="./Script/animator.js" defer></script>
-    <script src="./Script/AppCore.js" defer></script>
+    <script src="./Script/SheetEdits.js?v=sheet-controls2" defer></script>
+    <script src="./Script/GridSelection.js?v=delete-selection1" defer></script>
+    <script src="./Script/ImportTables.js" defer></script>
+    <script src="./Script/SymbolLibrary.js?v=roman-serif1" defer></script>
+    <script src="./Script/HarkerPreview.js?v=plot-editor1" defer></script>
+    <script src="./Script/HarkerPlot.js?v=log-counters1" defer></script>
+    <script src="./Script/PlotEditor.js?v=plot-editor2" defer></script>
+    <script src="./Script/AppCore.js?v=log-counters1" defer></script>
 
 
 
@@ -48,7 +55,7 @@
                     <li data-action="file:save-project" data-i18n="menu.file.save">Save Project</li>
                     <li data-action="file:save-project-as" data-i18n="menu.file.save_as">Save Project As...</li>
                     <li class="menu-divider" role="separator"></li>
-                    <li data-action="file:import-data" data-i18n="menu.file.import">Import Data (CSV / XLSX / TXT)...</li>
+                    <li data-action="file:import-data" data-i18n="menu.file.import">Import Data (Excel / CSV / TXT / PDF)…</li>
                     <li data-action="file:paste-clipboard" data-i18n="menu.file.paste">Paste Data from Clipboard</li>
                     <li class="menu-divider" role="separator"></li>
                     <li class="submenu-item has-submenu">
@@ -390,13 +397,15 @@
 
                     <!-- Sub-module 5.3: Immobile Trace Element X-Axes (For Altered Rocks) -->
                     <li class="submenu-item has-submenu">
-                        <span class="submenu-title" data-i18n="menu.harker.trace.title">Immobile Trace Elements (X-Axis for Altered Rocks)</span>
+                        <span class="submenu-title" data-i18n="menu.harker.trace.title">Trace Elements (X-Axis)</span>
                         <ul class="submenu-level-2">
-                            <li data-action="harker:xaxis-zr" data-i18n="menu.harker.trace.zr">Zr (ppm) - Primary Immobile Fractionation Index</li>
+                            <li data-action="harker:xaxis-zr" data-i18n="menu.harker.trace.zr">Zr (ppm)</li>
                             <li data-action="harker:xaxis-th" data-i18n="menu.harker.trace.th">Th (ppm) - Highly Incompatible Fractionation Index</li>
-                            <li data-action="harker:xaxis-nb" data-i18n="menu.harker.trace.nb">Nb (ppm) - HFSE Immobile Index</li>
-                            <li data-action="harker:xaxis-y" data-i18n="menu.harker.trace.y">Y or Yb (ppm) - HREE Immobile Index</li>
-                            <li data-action="harker:xaxis-cr-ni" data-i18n="menu.harker.trace.cr_ni">Cr or Ni (ppm) - Compatible Ultramafic/Mafic Accumulation Index</li>
+                            <li data-action="harker:xaxis-nb" data-i18n="menu.harker.trace.nb">Nb (ppm)</li>
+                            <li data-action="harker:xaxis-y" data-i18n="menu.harker.trace.y">Y (ppm)</li>
+                            <li data-action="harker:xaxis-yb">Yb (ppm)</li>
+                            <li data-action="harker:xaxis-cr">Cr (ppm)</li>
+                            <li data-action="harker:xaxis-ni">Ni (ppm)</li>
                         </ul>
                     </li>
 
@@ -607,74 +616,24 @@
 
 
 
-            <!-- ==================================================================
-                 MODULE 09: EDIT & PUBLICATION-QUALITY PLOT DESIGNER
-                 Provides granular visual control over symbols, labels, axes & styles
-                 ================================================================== -->
             <li class="menu-item has-submenu" id="menu-edit">
                 <span class="menu-title" data-i18n="menu.edit.title">Edit</span>
-                <ul class="submenu">
-
-                    <!-- Sub-module 9.1: Sample Symbols, Colors & Grouping -->
-                    <li class="submenu-item has-submenu">
-                        <span class="submenu-title" data-i18n="menu.edit.symbols.title">Sample Symbols, Colors &amp; Grouping</span>
-                        <ul class="submenu-level-2">
-                            <li data-action="edit:symbol-manager" data-i18n="menu.edit.sym.manager">Symbol Style Manager (Shape, Size, Fill Color, Border Stroke &amp; Opacity)</li>
-                            <li data-action="edit:group-by-column" data-i18n="menu.edit.sym.group">Auto-Group Symbols &amp; Colors by Column (Lithology, Area, Alteration, Cluster)</li>
-                            <li data-action="edit:color-palettes" data-i18n="menu.edit.sym.palette">Scientific &amp; Colorblind-Safe Palettes (Viridis, Cividis, Okabe-Ito, Petrological Classic)</li>
-                            <li data-action="edit:continuous-color-size" data-i18n="menu.edit.sym.continuous">Map Symbol Color or Size to a Continuous Variable (e.g., SiO2, Mg#, Age)</li>
-                            <li data-action="edit:sample-visibility-filter" data-i18n="menu.edit.sym.filter">Show / Hide / Highlight Specific Samples or Subsets</li>
-                        </ul>
-                    </li>
-
-                    <!-- Sub-module 9.2: Sample Labels & Annotations -->
-                    <li class="submenu-item has-submenu">
-                        <span class="submenu-title" data-i18n="menu.edit.labels.title">Sample Labels &amp; Text Annotations</span>
-                        <ul class="submenu-level-2">
-                            <li data-action="edit:toggle-sample-labels" data-i18n="menu.edit.lbl.toggle">Toggle Sample ID Labels (Show All, Selected Only, Hide All)</li>
-                            <li data-action="edit:smart-label-repel" data-i18n="menu.edit.lbl.repel">Smart Label Placement (Auto-Repel Overlapping Labels with Leader Lines)</li>
-                            <li data-action="edit:label-typography" data-i18n="menu.edit.lbl.font">Sample Label Font Family, Size, Color, Offset &amp; Rotation</li>
-                            <li data-action="edit:add-text-arrow" data-i18n="menu.edit.lbl.annotation">Add Custom Text Box, Geological Arrow, Vector or Callout Note</li>
-                        </ul>
-                    </li>
-
-                    <!-- Sub-module 9.3: Axes, Scales & Gridlines -->
-                    <li class="submenu-item has-submenu">
-                        <span class="submenu-title" data-i18n="menu.edit.axes.title">Axes, Scales &amp; Gridlines</span>
-                        <ul class="submenu-level-2">
-                            <li data-action="edit:axis-titles-fonts" data-i18n="menu.edit.axis.titles">Edit Axis Titles, Chemical Subscripts/Superscripts &amp; Typography</li>
-                            <li data-action="edit:axis-limits-ticks" data-i18n="menu.edit.axis.limits">Set Axis Range (Min / Max), Major/Minor Tick Intervals &amp; Tick Direction</li>
-                            <li data-action="edit:axis-scale-type" data-i18n="menu.edit.axis.scale">Axis Scale Transformation (Linear, Log10, Natural Log, Reverse Direction)</li>
-                            <li data-action="edit:gridlines-style" data-i18n="menu.edit.axis.grid">Toggle &amp; Style Major/Minor Gridlines (Color, Dash Pattern, Line Weight)</li>
-                        </ul>
-                    </li>
-
-                    <!-- Sub-module 9.4: Diagram Fields, Overlays & Legend -->
-                    <li class="submenu-item has-submenu">
-                        <span class="submenu-title" data-i18n="menu.edit.fields_legend.title">Diagram Fields, Statistical Overlays &amp; Legend</span>
-                        <ul class="submenu-level-2">
-                            <li data-action="edit:boundary-lines-style" data-i18n="menu.edit.fld.lines">Edit Classification Boundary Lines (Thickness, Color, Solid/Dashed)</li>
-                            <li data-action="edit:field-names-style" data-i18n="menu.edit.fld.names">Edit Rock/Tectonic Field Labels (Font, Size, Drag Position, Toggle On/Off)</li>
-                            <li data-action="edit:fill-field-polygons" data-i18n="menu.edit.fld.shading">Shade / Color-Fill Specific Diagram Polygons or Reference Envelopes</li>
-                            <li data-action="edit:statistical-overlays" data-i18n="menu.edit.fld.stats">Add Group Overlays (Mean Point, 1SD/2SD Error Bars, 95% Confidence Ellipse, Convex Hull, Trendline)</li>
-                            <li data-action="edit:legend-designer" data-i18n="menu.edit.fld.legend">Interactive Legend Designer (Position, Columns, Frame, Title &amp; Custom Entries)</li>
-                        </ul>
-                    </li>
-
-                    <!-- Sub-module 9.5: Canvas & Journal Publication Presets -->
-                    <li class="submenu-item has-submenu">
-                        <span class="submenu-title" data-i18n="menu.edit.canvas.title">Canvas Layout &amp; Journal Publication Presets</span>
-                        <ul class="submenu-level-2">
-                            <li data-action="edit:journal-preset-elsevier" data-i18n="menu.edit.pub.elsevier">Apply Journal Style Preset: Elsevier (Lithos, Chemical Geology, Ore Geology Reviews)</li>
-                            <li data-action="edit:journal-preset-nature-agu" data-i18n="menu.edit.pub.nature">Apply Journal Style Preset: Nature / Science / AGU / GSA (Single &amp; Double Column)</li>
-                            <li data-action="edit:canvas-aspect-ratio" data-i18n="menu.edit.pub.aspect">Canvas Aspect Ratio &amp; Size (1:1 Square, 4:3, 16:9, Custom mm/inch)</li>
-                            <li class="menu-divider" role="separator"></li>
-                            <li data-action="edit:undo" data-i18n="menu.edit.pub.undo">Undo Last Edit (Ctrl+Z)</li>
-                            <li data-action="edit:redo" data-i18n="menu.edit.pub.redo">Redo Edit (Ctrl+Y)</li>
-                            <li data-action="edit:reset-plot-style" data-i18n="menu.edit.pub.reset">Reset Diagram to Default Factory Style</li>
-                        </ul>
-                    </li>
-
+                <ul class="submenu edit-menu" role="menu">
+                    <li class="edit-menu-heading" aria-hidden="true">DIAGRAM</li>
+                    <li data-action="edit:plot-data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 15l3-4 3 2 4-6"/><circle cx="8" cy="15" r="1"/><circle cx="11" cy="11" r="1"/><circle cx="14" cy="13" r="1"/><circle cx="18" cy="7" r="1"/></svg><span>Data &amp; axes</span></li>
+                    <li data-action="edit:plot-style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 8 5l5 14M5 14h6M16 5h5M18.5 5v14M16 19h5"/></svg><span>Fonts, lines &amp; symbols</span></li>
+                    <li data-action="edit:plot-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M12 6v12M9 18h6"/></svg><span>Diagram title</span></li>
+                    <li data-action="edit:plot-x-axis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 17v3M13 17v3M18 17v3"/><path d="m16 6 4 4m0-4-4 4"/></svg><span>X axis</span></li>
+                    <li data-action="edit:plot-y-axes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M4 7h3M4 12h3M4 17h3M16 5l2 3 2-3M18 8v3"/></svg><span>Y axes</span></li>
+                    <li data-action="edit:plot-legend"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="7.5" cy="8" r="1"/><path d="M11 8h6M6.5 12h2v2h-2zM11 13h6M6.5 17h2M11 17h6"/></svg><span>Legend &amp; grouping</span></li>
+                    <li data-action="edit:plot-samples"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 15c-1 .4-2.1.5-3.2.5-4 0-7-2-7-4.5s3-4.5 7-4.5 7 2 7 4.5c0 1.2-.7 2.3-2 3.1M13 15c-1 1.1-1.2 3-.2 3.2.8.2 1.8-1.5 2-4.1M17 5h4v4"/><path d="m16 10 5-5"/></svg><span>Select &amp; label samples</span></li>
+                    <li class="menu-divider" role="separator"></li>
+                    <li class="edit-menu-heading" aria-hidden="true">OUTPUT</li>
+                    <li data-action="edit:plot-export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg><span>Export size &amp; format</span></li>
+                    <li class="menu-divider" role="separator"></li>
+                    <li class="edit-menu-heading" aria-hidden="true">SHEET</li>
+                    <li data-action="edit:undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 7-5 5 5 5M4 12h9a6 6 0 0 1 6 6"/></svg><span>Undo sheet edit</span></li>
+                    <li data-action="edit:redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 7 5 5-5 5m5-5h-9a6 6 0 0 0-6 6"/></svg><span>Redo sheet edit</span></li>
                 </ul>
             </li>
 
@@ -884,11 +843,13 @@
         <legend>Sheet Data</legend>
         <div class="btn-group">
           <button id="btn-sidebar-validate" data-action="sheet:validate">Validate Data</button>
-          <button id="btn-sidebar-edit" data-action="sheet:edit">Edit Data</button>
+          <button id="btn-sidebar-edit" data-action="sheet:edit" class="btn-primary">Edit Data</button>
           <button id="btn-sidebar-symbol" data-action="sheet:add-symbol">Add Symbol Column</button>
           <button id="btn-sidebar-color" data-action="sheet:add-color">Add Color Column</button>
+          <button id="btn-sidebar-legend" data-action="sheet:add-legend">Add Legend Column</button>
           <button id="btn-sidebar-transpose" data-action="sheet:transpose">Transpose</button>
           <button id="btn-sidebar-reverse" data-action="sheet:reverse-columns">Reverse Columns</button>
+          <button id="btn-sidebar-selection-table" data-action="sheet:selection-table" disabled>New Table from Selection</button>
           <button id="btn-sidebar-confirm" data-action="sheet:commit-data" class="btn-primary">Confirm Data</button>
           <button id="btn-sidebar-clear" data-action="sheet:clear-all">Clear Sheet</button>
         </div>
@@ -897,9 +858,100 @@
     </div>
 
     <div id="options-panel-plot" class="options-context-container hidden" data-context="plot">
-      <fieldset class="options-group">
-        <legend>Plot Settings</legend>
-        <p style="font-size: 11px; color: var(--text-muted);">Plot options will be configured later.</p>
+      <div class="plot-editor-header" tabindex="0" aria-label="Move plot settings; use arrow keys or drag" title="Drag to move"><div><span class="plot-editor-eyebrow">DIAGRAM</span><h2 id="plot-editor-title">Plot settings</h2></div><button type="button" id="plot-editor-close" aria-label="Close plot settings">×</button></div>
+      <p id="plot-edit-message" class="options-note" role="status" hidden></p>
+      <fieldset class="options-group" id="harker-settings" hidden>
+        <legend>Major Oxide Variation</legend>
+        <details class="harker-section" id="harker-section-data">
+        <summary>Data &amp; Axes</summary>
+        <div class="harker-section-content">
+        <label for="harker-x">X axis</label>
+        <select id="harker-x"></select>
+        <label for="harker-basis">Data basis</label>
+        <select id="harker-basis"><option value="raw">As reported (raw)</option><option value="anhydrous">Anhydrous to 100 wt.%</option></select>
+        <div id="harker-normalization-options" hidden>
+          <label><input type="checkbox" id="harker-partial"> Allow missing oxide columns (partial composition)</label>
+          <label><input type="checkbox" id="harker-incomplete"> Normalize samples with missing values using their available oxides</label>
+          <p class="options-note">Partial compositions can change results; compare only on a consistent basis.</p>
+        </div>
+        <label for="harker-y">Y axes (Ctrl/Cmd-click for multiple)</label>
+        <select id="harker-y" multiple size="9"></select>
+        <p class="options-note">Uses visible rows in the confirmed sheet. Units are assumed wt.% unless specified.</p>
+        </div></details>
+        <details class="harker-section" id="harker-section-style">
+        <summary>Text, Lines &amp; Symbols</summary>
+        <div class="harker-section-content">
+        <label for="harker-font">Font family</label>
+        <div class="plot-font-picker"><input id="harker-font" type="text" value="DejaVu Sans" autocomplete="off"><button type="button" id="harker-font-toggle" aria-label="Show system fonts" aria-controls="harker-font-picker" aria-expanded="false">▾</button></div>
+        <select id="harker-font-picker" aria-label="Choose a system font for the diagram" size="6" hidden></select>
+        <p id="harker-font-error" class="options-note" role="status" hidden></p>
+        <datalist id="harker-font-list"></datalist>
+        <button type="button" id="harker-refresh-fonts">Refresh system fonts</button>
+        <label for="harker-font-size">Font size (pt)</label>
+        <input id="harker-font-size" type="number" min="5" max="30" step="1" value="10">
+        <label for="harker-axis-width">Axis thickness (pt)</label>
+        <input id="harker-axis-width" type="number" min="0.3" max="5" step="0.1" value="0.8">
+        <label for="harker-symbol-size">Symbol size (pt²)</label>
+        <input id="harker-symbol-size" type="number" min="2" max="400" step="2" value="60">
+        </div></details>
+        <details class="harker-section" id="harker-section-title">
+        <summary>Diagram Title</summary>
+        <div class="harker-section-content">
+        <label for="harker-title">Diagram title (blank for automatic)</label>
+        <input id="harker-title" type="text">
+        <label for="harker-title-size">Title size (pt)</label>
+        <input id="harker-title-size" type="number" min="5" max="40" value="11">
+        </div></details>
+        <details class="harker-section" id="harker-section-x-axis">
+        <summary>X Axis Appearance</summary>
+        <div class="harker-section-content">
+        <label for="harker-x-label">X axis label (blank for automatic)</label>
+        <input id="harker-x-label" type="text">
+        <label for="harker-x-label-size">X axis label size (pt)</label>
+        <input id="harker-x-label-size" type="number" min="5" max="40" value="10">
+        <label for="harker-x-tick-size">X axis numbers size (pt)</label>
+        <input id="harker-x-tick-size" type="number" min="5" max="40" value="10">
+        <label for="harker-x-min">X minimum (blank for automatic)</label>
+        <input id="harker-x-min" type="number" step="any">
+        <label for="harker-x-max">X maximum (blank for automatic)</label>
+        <input id="harker-x-max" type="number" step="any">
+        </div></details>
+        <details class="harker-section" id="harker-section-y-axes">
+        <summary>Y Axes Appearance</summary>
+        <div class="harker-section-content">
+        <div id="harker-y-settings"></div>
+        </div></details>
+        <details class="harker-section" id="harker-section-legend">
+        <summary>Legend</summary>
+        <div class="harker-section-content">
+        <label><input type="checkbox" id="harker-legend"> Show legend</label>
+        <div id="harker-legend-options" hidden>
+          <label for="harker-legend-column">Legend group column</label>
+          <select id="harker-legend-column"></select>
+          <label for="harker-legend-width">Legend width (% of diagram)</label>
+          <input type="number" id="harker-legend-width" min="20" max="100" step="1" value="90">
+          <p class="options-note">Drag the legend to move it. Use the side and bottom handles to resize, and click an item to edit its text above.</p>
+          <p class="options-note">Entries reflect the group, symbol and color of plotted samples.</p>
+        </div>
+        </div></details>
+        <p class="options-note">Changes apply automatically. Refresh the diagram after changing the source data.</p>
+        <button type="button" id="harker-render" class="btn-primary">Refresh diagram</button>
+        <button type="button" id="harker-new-plot">New plot from settings</button>
+        <details class="harker-section" id="harker-section-export">
+        <summary>Export Settings</summary>
+        <div class="harker-section-content">
+        <label for="harker-format">Export format</label>
+        <select id="harker-format"><option value="png">PNG</option><option value="jpeg">JPEG</option><option value="tiff">TIFF</option><option value="svg">SVG (vector)</option><option value="pdf">PDF (vector)</option></select>
+        <label for="harker-export-size">Output size</label>
+        <select id="harker-export-size"><option value="auto">Automatic (diagram size)</option><option value="a4">A4 (210 × 297 mm)</option><option value="a3">A3 (297 × 420 mm)</option><option value="a2">A2 (420 × 594 mm)</option><option value="a1">A1 (594 × 841 mm)</option><option value="a0">A0 (841 × 1189 mm)</option><option value="custom">Custom dimensions</option></select>
+        <div id="harker-export-orientation-group" hidden><label for="harker-export-orientation">Orientation</label><select id="harker-export-orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></div>
+        <div id="harker-export-custom-group" hidden><label for="harker-export-unit">Dimension unit</label><select id="harker-export-unit"><option value="mm">Millimeters</option><option value="in">Inches</option><option value="px">Pixels</option></select><label for="harker-export-width">Width</label><input id="harker-export-width" type="number" min="1" step="any" value="210"><label for="harker-export-height">Height</label><input id="harker-export-height" type="number" min="1" step="any" value="297"></div>
+        <label for="harker-dpi">Export DPI (72–600)</label>
+        <input id="harker-dpi" type="number" min="72" max="600" step="1" value="300">
+        <p class="options-note">The diagram fits inside the selected size without distortion. DPI determines pixel dimensions for physical sizes and print size for pixel dimensions.</p>
+        <button type="button" id="harker-export" disabled>Export diagram</button>
+        </div></details>
+        <p id="harker-status" class="options-note" role="status" aria-live="polite"></p>
       </fieldset>
     </div>
 
@@ -965,7 +1017,7 @@
                         data-action="stage:switch-view"
                         data-target-view="logs">
                     <span class="tab-label" data-i18n="stage.tab.logs">Logs</span>
-                    <span id="badge-logs-alert" class="tab-badge badge-alert" hidden title="Unread Errors/Warnings">0</span>
+                    <span id="badge-logs-alert" class="tab-badge badge-alert" hidden title="Total errors and warnings">0</span>
                 </button>
 
             </div>
@@ -994,7 +1046,7 @@
                         <!-- Action 1: Open File -->
                         <button type="button" class="btn-onboarding-card" data-action="file:import-data">
                             <strong class="card-action-title" data-i18n="sheet.action.open_file">Open File</strong>
-                            <span class="card-action-desc" data-i18n="sheet.action.open_file_desc">Import Excel (.xlsx, .xls), CSV, TSV, or TXT geochemical sheets</span>
+                            <span class="card-action-desc" data-i18n="sheet.action.open_file_desc">Import Excel (.xlsx, .xls), CSV, TSV, TXT, or tables from a PDF</span>
                         </button>
 
                         <!-- Action 2: Paste Data -->
@@ -1034,6 +1086,8 @@
                     </div>
 
                     <div class="datagrid-controls">
+                        <button type="button" class="btn-secondary" id="btn-grid-undo" data-action="edit:undo" title="Undo last sheet edit (Ctrl+Z)" disabled>Undo</button>
+                        <button type="button" class="btn-secondary" id="btn-grid-redo" data-action="edit:redo" title="Redo sheet edit (Ctrl+Y or Ctrl+Shift+Z)" disabled>Redo</button>
                         <div class="grid-filter-control"><span>Filter samples or values</span><div class="grid-filter-row"><input type="search" id="inp-grid-search" class="input-search-sm" placeholder="Text search…"><button type="button" id="btn-advanced-filter" class="btn-secondary">Advanced search</button></div></div>
                     </div>
                 </div>
@@ -1045,8 +1099,8 @@
                 </div>
 
                 <!-- Scrollable RStudio / Pandas Style Table Wrapper -->
-                <div id="datagrid-scroll-viewport" class="datagrid-table-wrapper" tabindex="0" aria-label="Geochemical DataFrame Editor">
-                    <table id="geochem-dataframe" class="dataframe-table">
+                <div id="datagrid-scroll-viewport" class="datagrid-table-wrapper">
+                    <table id="geochem-dataframe" class="dataframe-table" tabindex="0" aria-label="Geochemical DataFrame Editor">
                         <thead>
                             <!-- Row 1: Column Names (e.g., Sample_ID, Lithology, SiO2, TiO2, Al2O3, La, Ce...) -->
                             <tr id="df-header-names" class="df-row-headers">
@@ -1086,7 +1140,7 @@
                 <footer class="datagrid-footer">
                     <span id="sheet-validation-status" class="options-note" role="status" aria-live="polite">Review the imported values before confirming.</span>
                     <div class="datagrid-footer-actions">
-                        <button type="button" id="btn-edit-dataframe" data-action="sheet:edit">Edit Data</button>
+                        <button type="button" id="btn-edit-dataframe" class="btn-commit-primary" data-action="sheet:edit">Edit Data</button>
                         <button type="button" id="btn-commit-dataframe" class="btn-commit-primary" data-action="sheet:commit-data">
                             <span data-i18n="sheet.grid.btn_commit">Confirm &amp; Register Data</span>
                         </button>
@@ -1109,16 +1163,10 @@
             <div class="plot-subtabs-bar">
                 <div id="plot-tabs-strip" class="plot-tabs-scroll" role="tablist" aria-label="Open Geochemical Plots">
 
-                    <!-- Example Active Plot Sub-Tab (Template for JS dynamic generation) -->
-                    <div class="plot-subtab is-active" role="tab" aria-selected="true" data-plot-id="plot-tab-1">
-                        <span class="plot-subtab-title">1. TAS (Le Bas et al. 1986)</span>
-                        <button type="button" class="btn-close-subtab" data-action="plot:close-tab" data-plot-id="plot-tab-1" title="Close Plot">&times;</button>
-                    </div>
-
                 </div>
 
                 <!-- Plot Sub-Tab Bar Quick Actions (New Custom Plot / Tile Grid View / Close All) -->
-                <div class="plot-subtabs-actions">
+                <div class="plot-subtabs-actions" hidden>
                     <button type="button" class="btn-subtab-action" data-action="custom:xy-scatter-builder" title="Open New Plot Tab" data-i18n="plot.subtab.new">+ New Plot</button>
                     <button type="button" class="btn-subtab-action" data-action="plot:toggle-grid-comparison" title="Compare Open Plots Side-by-Side" data-i18n="plot.subtab.compare">Compare Grid</button>
                     <button type="button" class="btn-subtab-action" data-action="plot:close-all-tabs" title="Close All Plot Tabs" data-i18n="plot.subtab.close_all">Close All</button>
@@ -1127,23 +1175,36 @@
 
             <!-- Interactive Plot Canvas Toolbar (Zoom, Pan, Lasso Select, Reset, Export) -->
             <div class="plot-canvas-toolbar">
-                <div class="canvas-tool-group">
-                    <button type="button" class="btn-canvas-tool is-active" data-action="canvas:tool-pointer" data-i18n="plot.tool.select">Pointer / Inspect</button>
-                    <button type="button" class="btn-canvas-tool" data-action="canvas:tool-pan" data-i18n="plot.tool.pan">Pan</button>
-                    <button type="button" class="btn-canvas-tool" data-action="canvas:tool-zoom-box" data-i18n="plot.tool.zoom_box">Zoom Box</button>
-                    <button type="button" class="btn-canvas-tool" data-action="canvas:tool-lasso" data-i18n="plot.tool.lasso">Lasso Sample Selector</button>
+                <div class="canvas-tool-group" hidden>
+                    <button type="button" class="btn-canvas-tool btn-canvas-icon is-active" data-action="canvas:tool-pointer" aria-label="Pointer / Inspect" title="Inspect samples or drag the legend" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v15l4-4 3.5 6 2.5-1.4-3.5-6H17L5 3z"></path></svg></button>
+                    <button type="button" class="btn-canvas-tool btn-canvas-icon" data-action="canvas:tool-pan" aria-label="Pan" title="Drag the diagram to move the view" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11V5a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6c0 4-2 7-6 7h-2c-2.5 0-4-1-5.2-3L4 14a1.5 1.5 0 0 1 2.3-1.9L8 14z"></path></svg></button>
+                    <button type="button" class="btn-canvas-tool btn-canvas-zoom" data-action="canvas:zoom-in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"></circle><path d="M14.5 14.5 20 20M7 10h6M10 7v6"></path></svg></button>
+                    <button type="button" class="btn-canvas-tool btn-canvas-zoom" data-action="canvas:zoom-out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"></circle><path d="M14.5 14.5 20 20M7 10h6"></path></svg></button>
+                    <button type="button" class="btn-canvas-tool btn-canvas-icon" data-action="canvas:tool-lasso" aria-label="Select samples" title="Select samples: click a point or draw around points. Hold Shift to add or remove samples. Use Label column to annotate the selection." aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 15c2.8-1.2 4.5-3 4.5-5 0-3.3-4.2-6-9.5-6S2.5 6.7 2.5 10s4.2 6 9.5 6c1.8 0 3.5-.3 5-.9M17 15c-2.3.5-3.5 2.1-3.5 3.3 0 1.5 1.3 2.2 2.5 1.2 1.2-1 1.8-3 1-4.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+                    <div id="sample-label-controls" class="sample-label-controls" hidden><label for="sample-label-column">Label column</label><select id="sample-label-column" aria-label="Sample label column"><option value="">Choose a column</option></select><button id="sample-label-apply" type="button" class="btn-canvas-tool">Label selected</button><button id="sample-label-remove" type="button" class="btn-canvas-tool">Remove labels</button></div>
                     <button type="button" class="btn-canvas-tool" data-action="canvas:reset-view" data-i18n="plot.tool.reset">Reset View (100%)</button>
                 </div>
 
                 <div class="canvas-export-group">
+                    <button type="button" class="btn-canvas-tool" data-action="edit:plot-settings" aria-controls="options-panel-plot" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align: middle; margin-right: 4px"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"></path><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06-1.41 2.44-.08-.02a1.7 1.7 0 0 0-1.79.64l-.05.07h-2.82l-.03-.08a1.7 1.7 0 0 0-1.62-1 1.7 1.7 0 0 0-1.62 1l-.03.08H7.53l-.05-.07a1.7 1.7 0 0 0-1.79-.64l-.08.02-1.41-2.44.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.45-1.22l-.08-.01v-2.82l.08-.01A1.7 1.7 0 0 0 4.6 9.72a1.7 1.7 0 0 0-.34-1.87L4.2 7.8l1.41-2.44.08.02a1.7 1.7 0 0 0 1.79-.64l.05-.07h2.82l.03.08a1.7 1.7 0 0 0 1.62 1 1.7 1.7 0 0 0 1.62-1l.03-.08h2.82l.05.07a1.7 1.7 0 0 0 1.79.64l.08-.02L19.8 7.8l-.06.06a1.7 1.7 0 0 0-.34 1.87 1.7 1.7 0 0 0 1.45 1.22l.08.01v2.82l-.08.01A1.7 1.7 0 0 0 19.4 15z"></path></svg><span>Plot settings</span></button>
                     <button type="button" class="btn-canvas-export" data-action="export:active-plot-dialog" data-i18n="plot.tool.export_btn">Export Plot (SVG / PDF / PNG)...</button>
+                </div>
+                <div id="legend-toolbar" class="legend-toolbar" role="group" aria-label="Legend editing" hidden>
+                    <div class="legend-toolbar-heading"><span class="legend-toolbar-dot" aria-hidden="true"></span><span id="legend-toolbar-context">Legend</span></div>
+                    <label id="legend-toolbar-label-group" class="legend-field legend-field-label" hidden><span>Label</span><input id="legend-toolbar-label" type="text" dir="auto" aria-label="Selected legend item text" disabled></label>
+                    <div class="legend-field"><label for="legend-toolbar-font">Font</label><span class="legend-font-picker"><input id="legend-toolbar-font" type="text" list="harker-font-list" aria-label="Legend font family" title="Changes the selected item, or the whole legend when no item is selected" disabled><button type="button" id="legend-toolbar-font-toggle" aria-label="Show system fonts" aria-controls="legend-toolbar-font-list" aria-expanded="false" disabled>▾</button><select id="legend-toolbar-font-list" aria-label="Choose a system font" size="8" hidden disabled></select></span></div>
+                    <span id="legend-font-error" class="legend-font-error" role="status" hidden></span>
+                    <label class="legend-field legend-field-number"><span>Text size</span><input id="legend-toolbar-size" type="number" min="5" max="40" step="1" aria-label="Legend font size" disabled></label>
+                    <label class="legend-field legend-field-number"><span>Symbol size</span><input id="legend-toolbar-symbol-size" type="number" min="2" max="400" step="1" aria-label="Legend symbol size" disabled></label>
+                    <label class="legend-field"><span>Alignment</span><select id="legend-toolbar-align" aria-label="Legend alignment" disabled><option value="left">Left</option><option value="right">Right</option></select></label>
+                    <button type="button" id="legend-toolbar-close" class="legend-toolbar-close">Done</button>
                 </div>
             </div>
 
             <!-- Main Interactive SVG / WebGL Rendering Stage -->
             <div id="plot-render-stage" class="plot-canvas-stage">
                 <!-- Empty Plot State (Shown when no plot is generated yet) -->
-                <div id="plot-empty-placeholder" class="plot-empty-state" hidden>
+                <div id="plot-empty-placeholder" class="plot-empty-state">
                     <h3 data-i18n="plot.empty.title">No Active Diagram Selected</h3>
                     <p data-i18n="plot.empty.desc">Confirm your dataset in the <strong>Sheet</strong> tab, then select any diagram from the top navigation bar (Classification, GeoTectonic, Spider, Harker, Mineralogy) to render an interactive plot.</p>
                 </div>
@@ -1153,6 +1214,15 @@
                     <!-- High-DPI Vector SVG / Canvas renders here -->
                 </div>
             </div>
+
+            <dialog id="plot-export-dialog" aria-labelledby="plot-export-title">
+              <div class="plot-export-header"><div><span class="plot-editor-eyebrow">EXPORT</span><h2 id="plot-export-title">Export diagram</h2></div><button type="button" id="plot-export-close" aria-label="Close export settings">×</button></div>
+              <div class="plot-export-layout">
+                <div class="plot-export-preview"><div id="plot-export-page"><img id="plot-export-preview-image" alt="Preview of the displayed diagram"></div><p>Approximate page layout</p></div>
+                <div id="plot-export-controls"></div>
+              </div>
+              <p id="plot-export-status" class="options-note" role="status" aria-live="polite"></p>
+            </dialog>
 
         </div>
 
@@ -1263,9 +1333,77 @@
 
 </main>
 
-
-
-
-
+<dialog id="text-import-dialog" aria-labelledby="text-import-title">
+    <form>
+        <h2 id="text-import-title">Import text file</h2>
+        <p id="text-import-name"></p>
+        <div class="text-import-options">
+            <label>Delimiter <select name="delimiter">
+                <option value="comma">Comma (,)</option><option value="semicolon">Semicolon (;)</option>
+                <option value="tab">Tab</option><option value="pipe">Pipe (|)</option>
+            </select></label>
+            <label>Encoding <select name="encoding">
+                <option value="utf-8-sig">UTF-8</option><option value="utf-16">UTF-16</option>
+                <option value="cp1252">Windows-1252</option><option value="cp1256">Windows-1256 (Persian)</option>
+                <option value="latin-1">Latin-1</option>
+            </select></label>
+        </div>
+        <p id="text-import-status" role="status" aria-live="polite"></p>
+        <div class="text-import-preview"><table><tbody id="text-import-rows"></tbody></table></div>
+        <div class="data-input-dialog-actions">
+            <button type="button" name="cancel" class="btn-subtab-action">Cancel</button>
+            <button type="submit" class="btn-subtab-action btn-primary">Import</button>
+        </div>
+    </form>
+</dialog>
+<dialog id="import-layout-dialog" aria-labelledby="import-layout-title" aria-describedby="import-layout-summary">
+    <form method="dialog">
+        <h2 id="import-layout-title">Import tables</h2>
+        <p id="import-layout-summary"></p>
+        <fieldset>
+            <legend>How should the tables be added?</legend>
+            <label><input type="radio" name="layout" value="merged" checked autofocus>
+                <span><strong>Combine into one sheet</strong><small>Append rows in order and match columns by name.</small></span>
+            </label>
+            <label><input type="radio" name="layout" value="side-by-side">
+                <span><strong>Combine columns side by side</strong><small>Join tables by row order when each page contains columns for the same samples. All tables must have the same number of rows; verify that sample order matches.</small></span>
+            </label>
+            <label><input type="radio" name="layout" value="separate">
+                <span><strong>Keep in separate sheets</strong><small>Open one sheet for each table.</small></span>
+            </label>
+        </fieldset>
+        <div class="data-input-dialog-actions">
+            <button type="button" name="cancel" class="btn-subtab-action">Cancel</button>
+            <button type="submit" class="btn-subtab-action btn-primary">Import</button>
+        </div>
+    </form>
+</dialog>
+<dialog id="symbol-picker-dialog" aria-labelledby="symbol-picker-title" aria-describedby="symbol-picker-description">
+    <div class="symbol-picker-header">
+        <div><h2 id="symbol-picker-title">Choose a symbol</h2><p id="symbol-picker-description">Choose a shape for this sample. Numbered symbols use GCDkit / R codes.</p></div>
+        <button type="button" class="symbol-picker-close" aria-label="Close symbol picker">×</button>
+    </div>
+    <div id="symbol-picker-extra"></div>
+    <div id="symbol-picker-options" class="symbol-picker-options" role="group" aria-label="Available symbols"></div>
+    <p class="symbol-picker-note">Custom shapes use GeoCodile names; numbered symbols are compatible with GCDkit.</p>
+</dialog>
+<dialog id="selection-table-dialog" aria-labelledby="selection-table-title">
+    <form>
+        <h2 id="selection-table-title">New table</h2>
+        <label for="selection-table-name">Table name</label>
+        <input id="selection-table-name" name="tableName" type="text" required maxlength="200">
+        <fieldset>
+            <legend>Data to include</legend>
+            <label><input type="radio" name="scope" value="selected"> Selected cells</label>
+            <small>Unselected cells within the resulting table will be empty.</small>
+            <label><input type="radio" name="scope" value="visible"> All visible rows and columns</label>
+            <small>Includes the rows remaining after filters and search.</small>
+        </fieldset>
+        <div class="data-input-dialog-actions">
+            <button type="button" name="cancel" class="btn-subtab-action">Cancel</button>
+            <button type="submit" class="btn-subtab-action btn-primary">Create Table</button>
+        </div>
+    </form>
+</dialog>
 </body>
 </html>

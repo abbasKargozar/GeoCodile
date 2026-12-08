@@ -1,0 +1,23 @@
+[package]
+name = "geocodile"
+version = "0.0.0-alpha.1"
+description = "GeoCodile Archean desktop application"
+authors = ["GeoCodile contributors"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.19"
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+rfd = "0.18"
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1

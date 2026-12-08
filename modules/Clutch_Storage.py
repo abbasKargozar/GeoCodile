@@ -7,9 +7,9 @@ from typing import Dict, Any, Optional
 
 
 
-NEST_DIR = Path(".nest")
+NEST_DIR = Path(os.environ.get("GEOCODILE_NEST_DIR", ".nest"))
 RECOVERY_FILE = NEST_DIR / "latest_recovery.clutch"
-CLUTCH_VERSION = "1.0.0"
+CLUTCH_VERSION = "2.0.0"
 
 
 
@@ -29,7 +29,11 @@ def build_clutch_payload(state: Dict[str, Any]) -> Dict[str, Any]:
         "committed": bool(state.get("committed", False)),
         "columns": state.get("columns", []),
         "meta": state.get("meta", {}),
-        "rows": state.get("rows", [])
+        "rows": state.get("rows", []),
+        "datasets": state.get("datasets"),
+        "active_dataset": state.get("active_dataset", 0),
+        "plots": state.get("plots"),
+        "logs": state.get("logs")
     }
 
 

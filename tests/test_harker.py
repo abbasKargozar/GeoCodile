@@ -1,0 +1,246 @@
+import base64
+import io
+import unittest
+from unittest.mock import patch
+
+import numpy as np
+import matplotlib
+from PIL import Image
+
+from modules.Harker import Line2D, available_fonts, prepare_harker, render_harker, resolve_color
+
+
+class HarkerTests(unittest.TestCase):
+    def test_gcdkit_colors_and_hex_are_drawn_from_colour_column(self):
+        self.assertEqual(resolve_color(1), "#000000")
+        self.assertEqual(resolve_color("4"), "#0000ff")
+        self.assertEqual(resolve_color(49), "#ffff00")
+        self.assertEqual(resolve_color("#Ab12cd"), "#Ab12cd")
+        self.assertEqual(resolve_color(50), "#2563eb")
+        payload = {"columns": ["SiO2", "MgO", "Colour"], "rows": [
+            {"SiO2": 50, "MgO": 8, "Colour": 4},
+            {"SiO2": 55, "MgO": 5, "Colour": "#ff0000"}],
+            "x": "SiO2", "ys": ["MgO"], "settings": {"format": "svg"}}
+        svg = base64.b64decode(render_harker(payload)["image"]).decode()
+        self.assertIn("#0000ff", svg)
+        self.assertIn("#ff0000", svg)
+
+    def test_raw_preserves_values_and_excludes_censored_per_panel(self):
+        payload = {"columns": ["SiO2", "MgO", "CaO"], "rows": [
+            {"SiO2": 50, "MgO": 8, "CaO": "<0.1"},
+            {"SiO2": 60, "MgO": None, "CaO": 3}],
+            "x": "SiO2", "ys": ["MgO", "CaO"], "basis": "raw"}
+        frame, _ = prepare_harker(payload)
+        self.assertEqual(frame.loc[0, "SiO2"], 50)
+        result = render_harker(payload)
+        self.assertEqual(result["diagnostics"], [{"column": "MgO", "plotted": 1, "excluded": 1},
+                                                  {"column": "CaO", "plotted": 1, "excluded": 1}])
+        self.assertTrue(base64.b64decode(result["image"]).startswith(b"\x89PNG\r\n\x1a\n"))
+
+    def test_normalization_uses_complete_major_oxide_set_and_preserves_input(self):
+        sample = {"SiO2": 50, "TiO2": 1, "Al2O3": 15, "FeOT": 10, "MnO": 0.2,
+                  "MgO": 8, "CaO": 10, "Na2O": 3, "K2O": 1, "P2O5": 0.3}
+        rows = [sample, {**sample, "MgO": None}]
+        payload = {"columns": list(sample), "rows": rows, "x": "SiO2", "ys": ["MgO"], "basis": "anhydrous"}
+        frame, info = prepare_harker(payload)
+        self.assertAlmostEqual(frame.iloc[0].sum(), 100)
+        self.assertAlmostEqual(frame.loc[0, "SiO2"], 50 / sum(sample.values()) * 100)
+        self.assertTrue(frame.iloc[1].isna().all())
+        self.assertEqual(sample["SiO2"], 50)
+        self.assertEqual(len(info["components"]), 10)
+
+    def test_incomplete_or_ambiguous_compositions_are_rejected(self):
+        payload = {"columns": ["SiO2", "MgO"], "rows": [{"SiO2": 50, "MgO": 5}],
+                   "x": "SiO2", "ys": ["MgO"], "basis": "anhydrous"}
+        with self.assertRaisesRegex(ValueError, "Incomplete oxide set"):
+            prepare_harker(payload)
+        sample = {"SiO2": 50, "TiO2": 1, "Al2O3": 15, "FeOT": 10, "Fe2O3": 1, "MnO": 0.2,
+                  "MgO": 8, "CaO": 10, "Na2O": 3, "K2O": 1, "P2O5": 0.3}
+        payload.update(columns=list(sample), rows=[sample])
+        with self.assertRaisesRegex(ValueError, "Ambiguous iron"):
+            prepare_harker(payload)
+
+    def test_partial_normalization_requires_explicit_options(self):
+        payload = {"columns": ["SiO2", "MgO", "FeO", "Fe2O3"], "rows": [
+            {"SiO2": 50, "MgO": 10, "FeO": 5, "Fe2O3": 5},
+            {"SiO2": 60, "MgO": 10, "FeO": "<0.1", "Fe2O3": 5}],
+            "x": "SiO2", "ys": ["MgO"], "basis": "anhydrous", "allow_partial_oxides": True}
+        strict, info = prepare_harker(payload)
+        self.assertAlmostEqual(strict.loc[0, "SiO2"], 50 / 70 * 100)
+        self.assertTrue(strict.iloc[1].isna().all())
+        self.assertEqual(info["incomplete_count"], 1)
+        self.assertIn("Na2O", info["missing"])
+        payload["allow_incomplete_rows"] = True
+        partial, _ = prepare_harker(payload)
+        self.assertAlmostEqual(partial.loc[1, "SiO2"], 60 / 75 * 100)
+        self.assertTrue(np.isnan(partial.loc[1, "FeO"]))
+
+    def test_export_formats_and_custom_settings(self):
+        payload = {"columns": ["SiO2", "MgO"], "rows": [{"SiO2": 50, "MgO": 8}],
+                   "x": "SiO2", "ys": ["MgO"], "settings": {"font": "DejaVu Serif", "font_size": 14,
+                   "axis_width": 2, "symbol_size": 80, "dpi": 200}}
+        for fmt, signature in (("png", b"\x89PNG"), ("jpeg", b"\xff\xd8\xff"), ("tiff", b"II*\x00"), ("pdf", b"%PDF"), ("svg", b"<?xml")):
+            payload["settings"]["format"] = fmt
+            content = base64.b64decode(render_harker(payload)["image"])
+            self.assertTrue(content.startswith(signature))
+            if fmt in ("png", "jpeg", "tiff"):
+                self.assertAlmostEqual(Image.open(io.BytesIO(content)).info["dpi"][0], 200, delta=1)
+        payload["settings"]["dpi"] = 10000
+        with self.assertRaisesRegex(ValueError, "dpi"):
+            render_harker(payload)
+
+    def test_system_fonts_and_grouped_legend(self):
+        fonts = available_fonts(refresh=True)
+        self.assertIn("DejaVu Sans", fonts)
+        payload = {"columns": ["SiO2", "MgO", "Group", "Symbol", "Color"], "rows": [
+            {"SiO2": 50, "MgO": 8, "Group": "Basalt", "Symbol": 16, "Color": "#ff0000"},
+            {"SiO2": 55, "MgO": 5, "Group": "Granite", "Symbol": 0, "Color": "#0000ff"},
+            {"SiO2": 60, "MgO": None, "Group": "Not plotted"}],
+            "x": "SiO2", "ys": ["MgO"], "settings": {"font": fonts[0], "format": "svg", "legend_column": "Group"}}
+        with matplotlib.rc_context({"svg.fonttype": "none"}):
+            svg = base64.b64decode(render_harker(payload)["image"]).decode()
+        self.assertIn("Basalt", svg)
+        self.assertIn("Granite", svg)
+        self.assertNotIn("Not plotted", svg)
+        payload["settings"]["legend_column"] = "Absent"
+        with self.assertRaisesRegex(ValueError, "legend"):
+            render_harker(payload)
+        payload["settings"]["font"] = "A font that does not exist 12345"
+        with self.assertRaisesRegex(ValueError, "Font is not installed"):
+            render_harker(payload)
+
+    def test_axis_settings_title_and_legend_position(self):
+        payload = {"columns": ["SiO2", "MgO", "Group"], "rows": [
+            {"SiO2": 50, "MgO": 8, "Group": "Basalt"}], "x": "SiO2", "ys": ["MgO"],
+            "settings": {"format": "svg", "legend_column": "Group", "legend_position": [0.7, 0.6],
+                         "title": "Custom title", "title_size": 16, "x_label": "Silica", "x_min": 40, "x_max": 60,
+                         "y_axes": {"MgO": {"label": "Magnesia", "min": 0, "max": 10, "tick_size": 12}}}}
+        with matplotlib.rc_context({"svg.fonttype": "none"}):
+            result = render_harker(payload)
+        svg = base64.b64decode(result["image"]).decode()
+        for label in ("Custom title", "Silica", "Magnesia", "Legend", "Basalt"):
+            self.assertIn(label, svg)
+        self.assertNotIn(">Group<", svg)
+        self.assertIsNotNone(result["legend_bounds"])
+        payload["settings"]["y_axes"]["MgO"]["min"] = 11
+        with self.assertRaisesRegex(ValueError, "minimum"):
+            render_harker(payload)
+
+    def test_legend_width_changes_layout_in_export(self):
+        payload = {"columns": ["SiO2", "MgO", "Group"], "rows": [
+            {"SiO2": 50 + index, "MgO": 5 + index, "Group": label}
+            for index, label in enumerate(["A", "B", "C", "D"])],
+            "x": "SiO2", "ys": ["MgO"],
+            "settings": {"format": "svg", "legend_column": "Group", "legend_position": [0.5, 0.5], "legend_width": 1}}
+        wide = render_harker(payload)["legend_bounds"]
+        payload["settings"]["legend_width"] = 0.2
+        narrow = render_harker(payload)["legend_bounds"]
+        self.assertLess(narrow[2], wide[2])
+        self.assertGreater(narrow[3], wide[3])
+        payload["settings"]["legend_width"] = 0.1
+        with self.assertRaisesRegex(ValueError, "legend_width"):
+            render_harker(payload)
+
+    def test_edited_legend_label_and_font_in_export(self):
+        payload = {"columns": ["SiO2", "MgO", "Group"], "rows": [
+            {"SiO2": 50, "MgO": 8, "Group": "Basalt"}, {"SiO2": 55, "MgO": 6, "Group": "Granite"}],
+            "x": "SiO2", "ys": ["MgO"], "settings": {"format": "svg", "legend_column": "Group",
+            "legend_font": "DejaVu Sans", "legend_font_size": 18, "legend_row_spacing": 1.5, "legend_labels": {"1": "Edited"},
+            "legend_symbol_size": 100, "legend_item_styles": {"1": {"font": "DejaVu Sans", "size": 24, "symbol_size": 400}}}}
+        with matplotlib.rc_context({"svg.fonttype": "none"}), patch("modules.Harker.Line2D", wraps=Line2D) as line:
+            result = render_harker(payload)
+        self.assertEqual([call.kwargs["markersize"] for call in line.call_args_list], [10, 20])
+        svg = base64.b64decode(result["image"]).decode()
+        self.assertIn("Edited", svg)
+        self.assertIn("24px", svg)
+        self.assertNotIn(">Granite<", svg)
+        self.assertEqual(result["legend_items"][1]["id"], 1)
+        self.assertEqual(result["legend_items"][1]["label"], "Edited")
+
+    def test_export_legend_position_and_long_labels(self):
+        names = ["serpantinite", "termolite actinolite schist", "harzorgite serpantine", "wbstrite serpantine"]
+        payload = {"columns": ["SiO2", "MgO", "CaO", "Al2O3", "Group"],
+                   "rows": [{"SiO2": 50 + index, "MgO": 8, "CaO": 5, "Al2O3": 10, "Group": name} for index, name in enumerate(names)],
+                   "x": "SiO2", "ys": ["MgO", "CaO", "Al2O3"], "settings": {"format": "png", "legend_column": "Group",
+                   "legend_position": [0.5, 0.2], "legend_width": 0.45, "legend_font_size": 18}}
+        result = render_harker(payload)
+        left, top, width, height = result["legend_bounds"]
+        self.assertAlmostEqual(left + width / 2, 0.5, delta=0.001)
+        self.assertAlmostEqual(1 - top - height / 2, 0.2, delta=0.001)
+        items = result["legend_items"]
+        self.assertEqual([item["label"] for item in items], names)
+        self.assertLess(items[0]["bounds"][0] + items[0]["bounds"][2], items[1]["bounds"][0])
+        self.assertLess(items[1]["bounds"][0] + items[1]["bounds"][2], items[2]["bounds"][0])
+        self.assertGreater(items[3]["bounds"][1], items[0]["bounds"][1])
+
+    def test_custom_output_dimensions_for_raster_and_vector(self):
+        payload = {"columns": ["SiO2", "MgO", "Group"], "rows": [{"SiO2": 50, "MgO": 8, "Group": "Basalt"}],
+                   "x": "SiO2", "ys": ["MgO"], "settings": {"format": "png", "dpi": 100, "legend_column": "Group",
+                   "legend_position": [0.5, 0.2], "output_size": {"width": 800, "height": 600, "unit": "px"}}}
+        result = render_harker(payload)
+        image = Image.open(io.BytesIO(base64.b64decode(result["image"])))
+        self.assertEqual(image.size, (800, 600))
+        self.assertAlmostEqual(result["legend_bounds"][0] + result["legend_bounds"][2] / 2, 0.5, delta=0.002)
+        payload["settings"].update({"format": "svg", "output_size": {"width": 210, "height": 297, "unit": "mm"}})
+        svg = base64.b64decode(render_harker(payload)["image"]).decode()
+        self.assertIn('width="595.275591pt"', svg)
+        self.assertIn('height="841.889764pt"', svg)
+        payload["settings"]["output_size"] = {"width": -1, "height": 100, "unit": "px"}
+        with self.assertRaisesRegex(ValueError, "positive"):
+            render_harker(payload)
+
+    def test_sample_labels_are_exported_for_valid_panels(self):
+        payload = {"columns": ["SiO2", "MgO", "CaO"], "rows": [{"SiO2": 50, "MgO": 8, "CaO": 3}, {"SiO2": 55, "MgO": 6, "CaO": 2}],
+                   "x": "SiO2", "ys": ["MgO", "CaO"], "settings": {"format": "svg", "sample_labels": {"0": "Rock-1"}}}
+        with matplotlib.rc_context({"svg.fonttype": "none"}):
+            svg = base64.b64decode(render_harker(payload)["image"]).decode()
+        self.assertEqual(svg.count(">Rock-1</text>"), 2)
+        payload["settings"]["sample_labels"] = {"bad": "invalid"}
+        with self.assertRaisesRegex(ValueError, "sample labels"):
+            render_harker(payload)
+
+    def test_persian_legend_is_shaped_in_export_and_retains_editable_text(self):
+        payload = {"columns": ["SiO2", "MgO", "Group"], "rows": [{"SiO2": 50, "MgO": 8, "Group": "سنگ بازالت"}],
+                   "x": "SiO2", "ys": ["MgO"], "settings": {"format": "svg", "legend_column": "Group", "legend_align": "right"}}
+        with matplotlib.rc_context({"svg.fonttype": "none"}), patch("modules.Harker.Line2D", wraps=Line2D) as line:
+            result = render_harker(payload)
+        self.assertNotEqual(line.call_args_list[0].kwargs["label"], "سنگ بازالت")
+        self.assertEqual(result["legend_items"][0]["label"], "سنگ بازالت")
+        self.assertIn(line.call_args_list[0].kwargs["label"], base64.b64decode(result["image"]).decode())
+        payload["settings"]["legend_align"] = "invalid"
+        with self.assertRaisesRegex(ValueError, "alignment"):
+            render_harker(payload)
+
+    def test_interaction_points_follow_normalized_values_and_axis_limits(self):
+        payload = {"columns": ["SiO2", "MgO"], "rows": [{"SiO2": 50, "MgO": 10}, {"SiO2": 20, "MgO": 20}],
+                   "x": "SiO2", "ys": ["MgO"], "basis": "anhydrous", "allow_partial_oxides": True,
+                   "settings": {"interactive": True, "x_min": 70, "x_max": 90}}
+        result = render_harker(payload)
+        self.assertEqual(len(result["points"]), 1)
+        index, x_position, y_position, column, x_value, y_value = result["points"][0]
+        self.assertEqual((index, column), (0, "MgO"))
+        self.assertTrue(0 < x_position < 1 and 0 < y_position < 1)
+        self.assertAlmostEqual(x_value, 50 / 60 * 100)
+        self.assertAlmostEqual(y_value, 10 / 60 * 100)
+
+    def test_interactive_plot_exposes_axis_and_title_edit_regions(self):
+        payload = {"columns": ["SiO2", "MgO", "CaO"], "rows": [{"SiO2": 50, "MgO": 5, "CaO": 8}],
+                   "x": "SiO2", "ys": ["MgO", "CaO"], "settings": {"interactive": True}}
+        regions = render_harker(payload)["edit_regions"]
+        self.assertEqual([region.get("column") for region in regions if region["section"] == "y-axes"], ["MgO", "CaO"])
+        self.assertEqual(sum(region["section"] == "x-axis" for region in regions), 2)
+        self.assertTrue(any(region["section"] == "title" for region in regions))
+        self.assertTrue(all(len(region["bounds"]) == 4 for region in regions))
+
+    def test_rejects_non_weight_percent_and_invalid_axis(self):
+        payload = {"columns": ["SiO2 ppm", "MgO"], "rows": [{"SiO2 ppm": 50, "MgO": 5}],
+                   "x": "SiO2 ppm", "ys": ["MgO"]}
+        with self.assertRaisesRegex(ValueError, "wt.%"):
+            prepare_harker(payload)
+        payload["x"] = "MgO"
+        with self.assertRaisesRegex(ValueError, "different from X"):
+            prepare_harker(payload)
+
+
+if __name__ == "__main__":
+    unittest.main()

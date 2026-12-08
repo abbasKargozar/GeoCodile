@@ -15,6 +15,7 @@ import json
 import logging
 import math
 import re
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
@@ -38,8 +39,7 @@ logger.addHandler(logging.NullHandler())
 MAX_FILE_MB: int = 50
 MAX_HEADER_SCAN_ROWS: int = 15
 
-# Encoding fallback chain (includes cp1256 for Persian Windows CSVs)
-CSV_ENCODINGS: Tuple[str, ...] = ("utf-8-sig", "utf-8", "cp1256", "latin-1")
+CSV_ENCODINGS: Tuple[str, ...] = ("utf-8-sig", "utf-8", "utf-16", "cp1252", "cp1256", "latin-1")
 
 # Standard empty cell representations (excluding geochemical censored markers!)
 EMPTY_MARKERS = {"", "nan", "NaN", "NAN", "null", "NULL", "None", "NA", "N/A", "n/a", "-"}
@@ -62,6 +62,8 @@ EXT_TO_KIND: Dict[str, str] = {
     ".csv": "csv",
     ".tsv": "csv",
     ".txt": "csv",
+    ".psv": "csv",
+    ".dat": "csv",
     # Category 2: PDF documents
     ".pdf": "pdf",
     # Category 3: Common raster images
@@ -279,10 +281,16 @@ def validate_dataframe_payload(payload: Dict[str, Any], committed: bool = False)
     )
 
 
-def to_safe_json(payload: Dict[str, Any]) -> str:
+def to_safe_json(payload: Dict[str, Any], known_string_keys: bool = False) -> str:
     """
     Serialize dictionary to strict JSON string (converts any residual NaN/Inf to null).
     """
+    if known_string_keys:
+        try:
+            return json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+        except ValueError:
+            pass
+
     def _clean_json_value(val: Any) -> Any:
         if isinstance(val, float) and (math.isnan(val) or math.isinf(val)):
             return None
@@ -509,28 +517,31 @@ def parse_single_cell_value(val: Any, is_sample_id_col: bool = False) -> Tuple[A
       - Keeps censored values ('<0.01', 'bdl') as strings and flags them.
       - Converts pure numeric strings ('45.2') to float/int.
     """
-    if val is None or (isinstance(val, float) and (math.isnan(val) or math.isinf(val))):
-        return None, False
-
-    text = str(val).replace("\n", " ").strip()
+    if isinstance(val, str):
+        text = val.replace("\n", " ").strip()
+    else:
+        if pd.isna(val) or (isinstance(val, float) and not math.isfinite(val)):
+            return None, False
+        text = str(val).replace("\n", " ").strip()
     if text in EMPTY_MARKERS:
         return None, False
 
     if is_sample_id_col:
         return text, False
 
-    # Check if value is a geochemical detection-limit / censored marker
-    if text.lower() in CENSORED_KEYWORDS or CENSORED_REGEX.match(text):
-        return text, True
+    if text.isascii() and text.isdigit():
+        if len(text) > 1 and text[0] == "0":
+            return text, False
+        try:
+            return int(text), False
+        except ValueError:
+            return text, False
 
-    # Preserve leading-zero identifiers (e.g., '0012') as string even in non-ID columns
-    if LEADING_ZERO_ID_REGEX.match(text):
-        return text, False
+    normalized_num = text
+    if "," in text and re.match(r"^[+-]?\d+,\d+$", text):
+        normalized_num = text.replace(",", ".")
 
-    # Normalize comma decimal separators ONLY when unambiguous (e.g., '12,34' -> '12.34')
-    normalized_num = text.replace(",", ".") if re.match(r"^[+-]?\d+,\d+$", text) else text
-
-    if STRICT_NUMBER_REGEX.match(normalized_num):
+    if (text[0].isdigit() or text[0] in "+-") and STRICT_NUMBER_REGEX.match(normalized_num):
         try:
             if "." in normalized_num or "e" in normalized_num.lower():
                 num_val = float(normalized_num)
@@ -538,6 +549,9 @@ def parse_single_cell_value(val: Any, is_sample_id_col: bool = False) -> Tuple[A
             return int(normalized_num), False
         except ValueError:
             return text, False
+
+    if text.lower() in CENSORED_KEYWORDS or (text[0] in "<>≤≥" and CENSORED_REGEX.match(text)):
+        return text, True
 
     return text, False
 
@@ -571,7 +585,7 @@ def detect_sample_id_column(columns: List[str], parsed_headers: List[Dict[str, O
     return None
 
 
-def structure_geochemical_dataframe(raw_df: pd.DataFrame) -> Tuple[List[str], List[Dict[str, Any]], Dict[str, Any], List[str]]:
+def structure_geochemical_dataframe(raw_df: pd.DataFrame, header_idx: Optional[int] = None) -> Tuple[List[str], List[Dict[str, Any]], Dict[str, Any], List[str]]:
     """
     Transform a raw, unindexed DataFrame into cleaned records and rich geochemical metadata.
     """
@@ -583,7 +597,8 @@ def structure_geochemical_dataframe(raw_df: pd.DataFrame) -> Tuple[List[str], Li
         return [], [], {}, ["The table contains no usable data."]
 
     # Locate the row containing chemical elements/oxides
-    header_idx = locate_header_row_index(df)
+    if header_idx is None:
+        header_idx = locate_header_row_index(df)
     if header_idx > 0:
         warnings.append(f"Header row automatically detected at row {header_idx + 1}; preceding rows were skipped.")
 
@@ -591,7 +606,7 @@ def structure_geochemical_dataframe(raw_df: pd.DataFrame) -> Tuple[List[str], Li
     data_df = df.iloc[header_idx + 1:].reset_index(drop=True)
 
     # Remove fully empty rows/columns after slicing header
-    data_df = data_df.replace(list(EMPTY_MARKERS), pd.NA).dropna(how="all", axis=0).dropna(how="all", axis=1)
+    data_df = data_df.mask(data_df.isin(EMPTY_MARKERS)).dropna(how="all", axis=0).dropna(how="all", axis=1)
     if data_df.empty:
         return [], [], {}, ["Header row found, but no sample rows exist below it."]
 
@@ -609,11 +624,15 @@ def structure_geochemical_dataframe(raw_df: pd.DataFrame) -> Tuple[List[str], Li
     records: List[Dict[str, Any]] = []
     censored_count = 0
 
-    for _, row in data_df.iterrows():
+    sample = [value for value in data_df.iloc[:32].to_numpy().flat if isinstance(value, str)]
+    cached_parse = lru_cache(maxsize=16384)(parse_single_cell_value) if len(sample) >= 128 and len(set(sample)) < len(sample) * 0.65 else None
+    sample_id_position = unique_columns.index(sample_id_col) if sample_id_col in unique_columns else -1
+    for row in data_df.itertuples(index=False, name=None):
         record: Dict[str, Any] = {}
         non_null_cells = 0
-        for col in unique_columns:
-            val, is_censored = parse_single_cell_value(row[col], is_sample_id_col=(col == sample_id_col))
+        for position, (col, cell) in enumerate(zip(unique_columns, row)):
+            parser = cached_parse if cached_parse is not None and isinstance(cell, str) else parse_single_cell_value
+            val, is_censored = parser(cell, is_sample_id_col=(position == sample_id_position))
             if is_censored:
                 censored_count += 1
             if val is not None:
@@ -660,73 +679,86 @@ def structure_geochemical_dataframe(raw_df: pd.DataFrame) -> Tuple[List[str], Li
 
 def sniff_csv_delimiter(sample_text: str, ext: str) -> str:
     """Detect delimiter reliably for CSV/TSV/TXT files."""
-    if ext == ".tsv":
-        return "\t"
     try:
         dialect = csv.Sniffer().sniff(sample_text, delimiters=[",", ";", "\t", "|"])
         return dialect.delimiter
     except csv.Error:
-        return ","
+        return {".tsv": "\t", ".psv": "|"}.get(ext, ",")
 
 
-def read_delimited_file_raw(path: Path) -> Tuple[pd.DataFrame, str]:
+def read_delimited_file_raw(path: Path, delimiter: Optional[str] = None, encoding: Optional[str] = None, nrows: Optional[int] = None) -> Tuple[pd.DataFrame, str, str]:
     """
     Read CSV/TSV/TXT as raw strings (header=None, dtype=str) using fallback encodings
     including cp1256 for Persian support.
     """
     last_decode_error: Optional[Exception] = None
 
-    for encoding in CSV_ENCODINGS:
+    for selected_encoding in ([encoding] if encoding else CSV_ENCODINGS):
         try:
-            with path.open("r", encoding=encoding, errors="strict") as f:
+            with path.open("r", encoding=selected_encoding, errors="strict") as f:
                 sample = f.read(4096)
-            delimiter = sniff_csv_delimiter(sample, path.suffix.lower())
+                while f.read(65536):
+                    pass
+            selected_delimiter = delimiter or sniff_csv_delimiter(sample, path.suffix.lower())
             df = pd.read_csv(
                 path,
-                sep=delimiter,
+                sep=selected_delimiter,
                 header=None,
                 dtype=str,
                 keep_default_na=False,
-                encoding=encoding,
-                engine="python",
+                encoding=selected_encoding,
+                engine="c",
+                nrows=nrows,
             )
-            return df, encoding
-        except UnicodeDecodeError as decode_err:
+            return df, selected_encoding, selected_delimiter
+        except UnicodeError as decode_err:
             last_decode_error = decode_err
             continue
 
+    if encoding:
+        raise ValueError(f"The file cannot be decoded using {encoding}. Choose another encoding in the text import preview.") from last_decode_error
     raise ValueError(f"Unable to decode text file with supported encodings: {last_decode_error}")
-
-
-def select_spreadsheet_engine(ext: str) -> Optional[str]:
-    """Select the appropriate pandas Excel engine based on file extension."""
-    if ext in (".xlsx", ".xlsm"):
-        return "openpyxl"
-    if ext == ".ods":
-        return "odf"
-    if ext == ".xls":
-        return "xlrd"
-    return None
 
 
 def read_spreadsheet_sheets_raw(path: Path) -> Dict[str, pd.DataFrame]:
     """
     Read all sheets from Excel (.xlsx, .xls) or OpenDocument (.ods) as raw string DataFrames.
     """
-    ext = path.suffix.lower()
-    engine = select_spreadsheet_engine(ext)
-    sheets_dict = pd.read_excel(
+    # pandas detects BIFF, OOXML and ODS by content. An OOXML workbook with
+    # a legacy .xls suffix must not be forced through the BIFF-only xlrd reader.
+    return pd.read_excel(
         path,
         sheet_name=None,  # Read all sheets so none are silently ignored
         header=None,
         dtype=str,
         keep_default_na=False,
-        engine=engine,
     )
-    return sheets_dict
 
 
-def handle_tabular_data(file_path: str, file_kind: str = "spreadsheet") -> Dict[str, Any]:
+def imported_table(index, columns, records, metadata, warnings):
+    """Represent a table the same way for workbooks and PDFs."""
+    return {
+        "table_index": index, "columns": columns, "data": records,
+        "row_count": len(records), "metadata": metadata, "warnings": warnings,
+    }
+
+
+def table_collection_response(file_kind, tables, metadata, warnings):
+    primary, *additional = tables
+    return build_success_response(
+        file_kind=file_kind,
+        columns=primary["columns"],
+        data=primary["data"],
+        metadata={
+            **primary["metadata"], **metadata,
+            "total_tables_extracted": len(tables),
+            "additional_tables": additional,
+        },
+        warnings=warnings,
+    )
+
+
+def handle_tabular_data(file_path: str, file_kind: str = "spreadsheet", delimiter: Optional[str] = None, encoding: Optional[str] = None) -> Dict[str, Any]:
     """
     Module [5]: Read CSV, XLS, XLSX, ODS (LibreOffice/OnlyOffice), detect geochemical
     elements/sample IDs, and return frontend-ready JSON dictionary.
@@ -736,48 +768,39 @@ def handle_tabular_data(file_path: str, file_kind: str = "spreadsheet") -> Dict[
 
     try:
         if file_kind == "csv":
-            raw_df, used_encoding = read_delimited_file_raw(path)
+            raw_df, used_encoding, used_delimiter = read_delimited_file_raw(path, delimiter, encoding)
             cols, records, meta, table_warnings = structure_geochemical_dataframe(raw_df)
-            warnings.extend(table_warnings)
-            meta["encoding"] = used_encoding
-            meta["sheets"] = ["default"]
-            meta["active_sheet"] = "default"
-        else:
-            sheets_dict = read_spreadsheet_sheets_raw(path)
-            non_empty_sheets = {
-                name: sdf for name, sdf in sheets_dict.items()
-                if not sdf.replace(list(EMPTY_MARKERS), pd.NA).dropna(how="all").empty
-            }
-            if not non_empty_sheets:
-                return build_error_response("The spreadsheet contains no non-empty sheets.", file_kind=file_kind)
+            if not records:
+                return build_error_response("No valid geochemical data rows could be extracted.", file_kind=file_kind)
+            meta.update(encoding=used_encoding, delimiter=used_delimiter, sheets=["default"], active_sheet="default")
+            return build_success_response(file_kind, cols, records, meta, table_warnings)
 
-            sheet_names = list(non_empty_sheets.keys())
-            active_sheet = sheet_names[0]
-            if len(sheet_names) > 1:
-                warnings.append(
-                    f"Multiple sheets detected ({', '.join(sheet_names)}). "
-                    f"Loaded '{active_sheet}' as primary; other sheets are listed in metadata."
-                )
+        sheet_names = []
+        tables = []
+        for name, frame in read_spreadsheet_sheets_raw(path).items():
+            if frame.replace(list(EMPTY_MARKERS), pd.NA).dropna(how="all").empty:
+                continue
+            sheet_names.append(name)
+            cols, records, meta, table_warnings = structure_geochemical_dataframe(frame)
+            if not records:
+                warnings.append(f"Sheet '{name}' was skipped because it contains no data rows.")
+                continue
+            meta["source_sheet"] = name
+            tables.append(imported_table(len(tables), cols, records, meta, table_warnings))
+            warnings.extend(f"Sheet '{name}': {warning}" for warning in table_warnings)
 
-            cols, records, meta, table_warnings = structure_geochemical_dataframe(non_empty_sheets[active_sheet])
-            warnings.extend(table_warnings)
-            meta["sheets"] = sheet_names
-            meta["active_sheet"] = active_sheet
-
-        if not records:
+        if not sheet_names:
+            return build_error_response("The spreadsheet contains no non-empty sheets.", file_kind=file_kind)
+        if not tables:
             return build_error_response("No valid geochemical data rows could be extracted.", file_kind=file_kind)
-
-        return build_success_response(
-            file_kind=file_kind,
-            columns=cols,
-            data=records,
-            metadata=meta,
-            warnings=warnings,
-        )
+        return table_collection_response(file_kind, tables, {
+            "sheets": sheet_names, "active_sheet": tables[0]["metadata"]["source_sheet"],
+        }, warnings)
 
     except ImportError as imp_err:
         return build_error_response(
             f"Missing required spreadsheet reader dependency: {sanitize_error_message(str(imp_err), path)}",
+            info="Install the project dependencies with: python -m pip install -r requirements.txt",
             file_kind=file_kind,
         )
     except Exception as exc:
@@ -806,146 +829,107 @@ def clean_pdf_raw_table(table: List[List[Any]]) -> List[List[str]]:
     for row in table:
         if not row:
             continue
-        norm_row = [str(cell).replace("\n", " ").strip() if cell is not None else "" for cell in row]
+        norm_row = [" ".join(str(cell).split()) if cell is not None else "" for cell in row]
         if any(cell not in EMPTY_MARKERS for cell in norm_row):
             cleaned_rows.append(norm_row)
     return cleaned_rows
 
 
-def extract_raw_tables_from_pdf(path: Path) -> List[List[List[str]]]:
-    """Extract all candidate tables across PDF pages using line first, then text strategy."""
+# Each page keeps its tables in reading order, including pages with no tables.
+PDFRows = List[List[str]]
+
+
+def extract_raw_tables_from_pdf(path: Path) -> List[List[PDFRows]]:
+    """Try ruled tables first and fall back to text alignment on each page."""
     if pdfplumber is None:
         raise ImportError("pdfplumber is required for PDF table extraction.")
 
-    extracted: List[List[List[str]]] = []
+    pages = []
     with pdfplumber.open(path) as pdf:
         for page in pdf.pages:
-            tables = page.extract_tables()
-            if not tables:
-                tables = page.extract_tables(table_settings=PDF_TEXT_STRATEGY_SETTINGS)
-
-            for tbl in tables or []:
-                cleaned = clean_pdf_raw_table(tbl)
-                if len(cleaned) >= 2:
-                    extracted.append(cleaned)
-
-    return extracted
-
-
-def rows_share_header_signature(row_a: List[str], row_b: List[str]) -> bool:
-    """Check if two header rows from consecutive PDF pages represent the same table header."""
-    set_a = {c.lower() for c in row_a if c and c not in EMPTY_MARKERS}
-    set_b = {c.lower() for c in row_b if c and c not in EMPTY_MARKERS}
-    if not set_a or not set_b:
-        return False
-    overlap = len(set_a & set_b) / max(len(set_a), len(set_b))
-    return overlap >= 0.6
+            for settings in (None, PDF_TEXT_STRATEGY_SETTINGS):
+                tables = [clean_pdf_raw_table(table) for table in page.extract_tables(settings)]
+                tables = [rows for rows in tables if rows]
+                if tables:
+                    break
+            for rows in tables:
+                header = rows[0]
+                if len(header) >= 3 and [cell.casefold() for cell in header[:3]] == ["name color", "symbol", ""]:
+                    header[:3] = ["name", "color", "symbol"]
+            # A one-row table can be the last row of a previous page's table.
+            pages.append(tables)
+    return pages
 
 
-def merge_multipage_pdf_tables(raw_tables: List[List[List[str]]]) -> List[pd.DataFrame]:
-    """
-    Intelligently stitch multi-page vertical continuations and horizontal splits into unified DataFrames.
-    """
-    if not raw_tables:
-        return []
-
-    merged_blocks: List[List[List[str]]] = [raw_tables[0]]
-
-    for next_tbl in raw_tables[1:]:
-        curr_tbl = merged_blocks[-1]
-        curr_cols = len(curr_tbl[0])
-        next_cols = len(next_tbl[0])
-
-        # Case 1: Vertical continuation with repeated header row
-        if next_cols == curr_cols and rows_share_header_signature(curr_tbl[0], next_tbl[0]):
-            curr_tbl.extend(next_tbl[1:])
-
-        # Case 2: Vertical continuation without repeated header row
-        elif next_cols == curr_cols and score_row_as_geochemical_header(next_tbl[0]) < 2:
-            curr_tbl.extend(next_tbl)
-
-        # Case 3: Horizontal split table across facing pages (same row count, different columns)
-        elif len(next_tbl) == len(curr_tbl) and next_cols != curr_cols:
-            for r_idx in range(len(curr_tbl)):
-                curr_tbl[r_idx].extend(next_tbl[r_idx])
-
-        # Case 4: Distinct new table
-        else:
-            merged_blocks.append(next_tbl)
-
-    return [pd.DataFrame(block, dtype=str) for block in merged_blocks if len(block) >= 2]
+def merge_multipage_pdf_tables(pages: List[List[PDFRows]], warnings: List[str]) -> List[Tuple[List[int], PDFRows, int]]:
+    """Join continuations; independent schemas stay in independent datasets."""
+    blocks: List[Tuple[List[int], PDFRows, int]] = []
+    for page_number, tables in enumerate(pages, start=1):
+        for position, rows in enumerate(tables):
+            if blocks and position == 0 and blocks[-1][0][-1] == page_number - 1:
+                source_pages, previous, header_index = blocks[-1]
+                header = previous[header_index]
+                first = rows[0]
+                if len(header) == len(first):
+                    # Use column order too: the same names in a different order
+                    # describe a new table and must not mislabel its samples.
+                    if [c.casefold() for c in first] == [c.casefold() for c in header]:
+                        previous.extend(rows[1:])
+                        source_pages.append(page_number)
+                        continue
+                    # A headerless continuation usually begins with measurements
+                    # or detection-limit markers rather than column labels.
+                    contains_measurement = any(
+                        STRICT_NUMBER_REGEX.fullmatch(c.replace(",", ".")) or
+                        CENSORED_REGEX.fullmatch(c) or c.lower() in CENSORED_KEYWORDS
+                        for c in first
+                    )
+                    categories = [parse_chemical_header(c)["category"] for c in first]
+                    clear_header = (
+                        sorted(c.casefold() for c in first) == sorted(c.casefold() for c in header)
+                        or "sample_id" in categories
+                        or sum(category in ("oxide", "element") for category in categories) >= 2
+                    )
+                    if not clear_header:
+                        if not contains_measurement:
+                            warnings.append(f"Page {page_number} has no clear repeated header. "
+                                            "Its rows were kept under the previous table's columns for review.")
+                        previous.extend(rows)
+                        source_pages.append(page_number)
+                        continue
+            # Equal row counts or widths alone do not establish shared samples.
+            header_index = locate_header_row_index(pd.DataFrame(rows[:MAX_HEADER_SCAN_ROWS]))
+            blocks.append(([page_number], list(rows), header_index))
+    return blocks
 
 
 def handle_pdf_data(file_path: str, file_kind: str = "pdf") -> Dict[str, Any]:
-    """
-    Module [6]: Extract tables from PDF, run geochemical element/sample ID recognition
-    (Module 5 rules), and return structured JSON.
-    """
+    """Return every usable PDF table, in document order, to the workspace."""
     path = Path(file_path)
     try:
-        raw_tables = extract_raw_tables_from_pdf(path)
-        if not raw_tables:
-            return build_error_response("No tabular data could be found in the PDF file.", file_kind=file_kind)
+        pages = extract_raw_tables_from_pdf(path)
+        processed = []
+        warnings = []
+        covered_pages = set()
+        for source_pages, rows, header_idx in merge_multipage_pdf_tables(pages, warnings):
+            cols, records, meta, table_warnings = structure_geochemical_dataframe(pd.DataFrame(rows, dtype=str), header_idx)
+            if not records:
+                continue
+            covered_pages.update(source_pages)
+            meta["source_pages"] = source_pages
+            table_number = len(processed) + 1
+            warnings.extend(f"Table {table_number}: {warning}" for warning in table_warnings)
+            processed.append(imported_table(table_number - 1, cols, records, meta, table_warnings))
 
-        candidate_dfs = merge_multipage_pdf_tables(raw_tables)
-
-        # Score each extracted table by its geochemical relevance and pick the best primary table
-        processed_tables: List[Dict[str, Any]] = []
-        for idx, df in enumerate(candidate_dfs):
-            cols, records, meta, tbl_warnings = structure_geochemical_dataframe(df)
-            if records:
-                enhanced_meta = {
-                        **meta,
-                        "dataset_name": meta.get("dataset_name", f"Dataset_{idx}"),
-                        "column_meta": meta.get("column_meta", {}),
-                        "committed": meta.get("committed", False)
-                    }
-
-                geo_score = len(meta.get("detected_oxides", [])) * 2 + len(meta.get("detected_elements", []))
-                
-                processed_tables.append({
-                    "table_index": idx,
-                    "columns": cols,
-                    "data": records,
-                    "metadata": enhanced_meta, # ارسال متادیتای اصلاح شده
-                    "warnings": tbl_warnings,
-                    "score": geo_score,
-                })
-
-
-        if not processed_tables:
-            return build_error_response("Tables were found in the PDF, but none contained valid rows.", file_kind=file_kind)
-
-        # Sort so the richest geochemical table is returned as primary
-        processed_tables.sort(key=lambda item: (item["score"], len(item["data"])), reverse=True)
-        primary = processed_tables[0]
-        warnings = list(primary["warnings"])
-
-        if len(processed_tables) > 1:
-            warnings.append(
-                f"Extracted {len(processed_tables)} tables from PDF. "
-                "The primary geochemical table is loaded; others are available in metadata['additional_tables']."
+        if not processed:
+            return build_error_response(
+                "No readable table rows were found in the PDF. Scanned pages require OCR first.",
+                file_kind=file_kind,
             )
-
-        metadata = primary["metadata"]
-        metadata["total_tables_extracted"] = len(processed_tables)
-        metadata["additional_tables"] = [
-            {
-                "table_index": t["table_index"],
-                "columns": t["columns"],
-                "row_count": len(t["data"]),
-                "data": t["data"],
-            }
-            for t in processed_tables[1:]
-        ]
-
-        return build_success_response(
-            file_kind=file_kind,
-            columns=primary["columns"],
-            data=primary["data"],
-            metadata=metadata,
-            warnings=warnings,
-        )
+        skipped = sorted(set(range(1, len(pages) + 1)) - covered_pages)
+        if skipped:
+            warnings.append(f"No readable table rows on page(s): {', '.join(map(str, skipped))}.")
+        return table_collection_response(file_kind, processed, {"page_count": len(pages)}, warnings)
 
     except Exception as exc:
         logger.debug("PDF ingestion failed", exc_info=True)
@@ -1014,4 +998,4 @@ def process_file_by_type(file_path: str) -> str:
     Always returns a strict, valid UTF-8 JSON string ready for Frontend Fetch API.
     """
     result_dict = process_file(file_path)
-    return to_safe_json(result_dict)
+    return to_safe_json(result_dict, known_string_keys=True)

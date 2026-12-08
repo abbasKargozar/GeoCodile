@@ -1,0 +1,37 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "GeoCodile Archean",
+  "version": "0.0.0-alpha.1",
+  "identifier": "org.geocodile.desktop",
+  "build": { "frontendDist": "../desktop-ui" },
+  "app": {
+    "windows": [{ "create": false, "title": "GeoCodile — Archean", "width": 1280, "height": 800, "minWidth": 900, "minHeight": 600 }],
+    "security": { "csp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'" }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "rpm", "nsis"],
+    "externalBin": ["binaries/geocodile-backend"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico", "icons/icon.icns"],
+    "category": "Education",
+    "shortDescription": "Geochemical data analysis",
+    "linux": {
+      "deb": {
+        "files": {
+          "/usr/share/mime/packages/geocodile-clutch.xml": "linux/geocodile-clutch.xml",
+          "/usr/share/icons/hicolor/scalable/mimetypes/application-x-geocodile-clutch.svg": "icons/clutch.svg"
+        },
+        "postInstallScript": "linux/update-mime.sh",
+        "postRemoveScript": "linux/update-mime.sh"
+      },
+      "rpm": {
+        "files": {
+          "/usr/share/mime/packages/geocodile-clutch.xml": "linux/geocodile-clutch.xml",
+          "/usr/share/icons/hicolor/scalable/mimetypes/application-x-geocodile-clutch.svg": "icons/clutch.svg"
+        },
+        "postInstallScript": "linux/update-mime.sh",
+        "postRemoveScript": "linux/update-mime.sh"
+      }
+    }
+  }
+}

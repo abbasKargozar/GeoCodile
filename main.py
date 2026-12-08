@@ -1,15 +1,16 @@
 import json
+import os
 import tempfile
 from pathlib import Path
-from typing import Any, Dict, Set
+from typing import Annotated, Any, Dict, Set
 
-from fastapi import Body, FastAPI, File, HTTPException, UploadFile, status
+from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile, status
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from modules.Data_Reader import process_file_by_type, to_safe_json, validate_dataframe_payload
+from modules.Data_Reader import CSV_ENCODINGS, handle_tabular_data, process_file_by_type, read_delimited_file_raw, to_safe_json, validate_dataframe_payload
 from modules.Clutch_Storage import (
     build_clutch_payload,
     load_nest_snapshot,
@@ -21,12 +22,15 @@ from modules.Clutch_Storage import (
 
 BASE_DIR = Path(__file__).resolve().parent
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024  # 50 MB Stream Limit
+MAX_PROJECT_BYTES = 512 * 1024 * 1024
 CHUNK_SIZE_BYTES = 1024 * 64         # 64 KB Read Chunks
 
 ALLOWED_EXTENSIONS: Set[str] = {
     ".csv",
     ".tsv",
     ".txt",
+    ".psv",
+    ".dat",
     ".xlsx",
     ".xls",
     ".xlsm",
@@ -53,13 +57,22 @@ app = FastAPI(
 
 
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["*"],
-)
+if not os.environ.get("GEOCODILE_DESKTOP"):
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["*"],
+    )
+else:
+    @app.middleware("http")
+    async def restrict_desktop_requests(request, call_next):
+        host = f"127.0.0.1:{os.environ.get('GEOCODILE_DESKTOP_PORT', '')}"
+        origin = request.headers.get("origin")
+        if request.headers.get("host") != host or (origin and origin != f"http://{host}"):
+            return Response(status_code=403)
+        return await call_next(request)
 
 
 
@@ -74,6 +87,7 @@ def _process_clutch_file(file_path: str) -> str:
     response_payload = {
         "success": True,
         "file_kind": "clutch",
+        "project": clutch_data,
         "error": None,
         "message": "Clutch project loaded successfully.",
         "info": f"Restored project '{clutch_data.get('dataset_name', 'Untitled')}'.",
@@ -93,7 +107,9 @@ def _process_clutch_file(file_path: str) -> str:
 
 
 @app.post("/api/data/import")
-async def import_data_file(file: UploadFile = File(...)):
+async def import_data_file(file: UploadFile = File(...), delimiter: Annotated[str | None, Form()] = None,
+                           encoding: Annotated[str | None, Form()] = None,
+                           preview: Annotated[bool, Form()] = False):
     if not file.filename:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -107,9 +123,17 @@ async def import_data_file(file: UploadFile = File(...)):
             detail=f"Unsupported file format: {file_suffix}"
         )
 
+    text_file = file_suffix in {".csv", ".tsv", ".txt", ".psv", ".dat"}
+    delimiters = {"comma": ",", "semicolon": ";", "tab": "\t", "pipe": "|"}
+    if (delimiter and delimiter not in delimiters) or (encoding and encoding not in CSV_ENCODINGS):
+        raise HTTPException(status_code=400, detail="Unsupported delimiter or encoding.")
+    if (preview or delimiter or encoding) and not text_file:
+        raise HTTPException(status_code=400, detail="Text import options require a text file.")
+
     temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=file_suffix)
     temp_path = Path(temp_file.name)
     total_bytes_received = 0
+    size_limit = MAX_PROJECT_BYTES if file_suffix == ".clutch" else MAX_UPLOAD_BYTES
 
     try:
         while True:
@@ -118,10 +142,10 @@ async def import_data_file(file: UploadFile = File(...)):
                 break
 
             total_bytes_received += len(chunk)
-            if total_bytes_received > MAX_UPLOAD_BYTES:
+            if total_bytes_received > size_limit:
                 raise HTTPException(
                     status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                    detail=f"File exceeds maximum allowed size of {MAX_UPLOAD_BYTES // (1024 * 1024)} MB."
+                    detail=f"File exceeds maximum allowed size of {size_limit // (1024 * 1024)} MB."
                 )
 
             temp_file.write(chunk)
@@ -135,7 +159,22 @@ async def import_data_file(file: UploadFile = File(...)):
                 detail="Uploaded file is empty (0 bytes)."
             )
 
-        if file_suffix == ".clutch":
+        if preview:
+            try:
+                frame, detected_encoding, detected_delimiter = await run_in_threadpool(
+                    read_delimited_file_raw, temp_path, delimiters.get(delimiter), encoding, 8
+                )
+                json_result_str = to_safe_json({
+                    "success": True, "encoding": detected_encoding,
+                    "delimiter": next(key for key, value in delimiters.items() if value == detected_delimiter),
+                    "rows": frame.fillna("").values.tolist(),
+                })
+            except Exception as exc:
+                json_result_str = to_safe_json({"success": False, "error": str(exc).replace(str(temp_path), "uploaded file")})
+        elif text_file and (delimiter or encoding):
+            result = await run_in_threadpool(handle_tabular_data, str(temp_path), "csv", delimiters.get(delimiter), encoding)
+            json_result_str = await run_in_threadpool(to_safe_json, result, True)
+        elif file_suffix == ".clutch":
             json_result_str = await run_in_threadpool(
                 _process_clutch_file,
                 str(temp_path)
@@ -185,7 +224,7 @@ async def import_data_file(file: UploadFile = File(...)):
 async def validate_data_payload(payload: Dict[str, Any] = Body(...)):
     """Validate editable dataframe values before confirmation."""
     result = await run_in_threadpool(validate_dataframe_payload, payload, False)
-    return JSONResponse(content=json.loads(to_safe_json(result)))
+    return Response(content=await run_in_threadpool(to_safe_json, result, True), media_type="application/json")
 
 
 @app.post("/api/data/confirm")
@@ -194,7 +233,28 @@ async def confirm_data_payload(payload: Dict[str, Any] = Body(...)):
     result = await run_in_threadpool(validate_dataframe_payload, payload, True)
     if not result.get("success"):
         return JSONResponse(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, content=result)
-    return JSONResponse(content=json.loads(to_safe_json(result)))
+    return Response(content=await run_in_threadpool(to_safe_json, result, True), media_type="application/json")
+
+
+@app.get("/api/plots/harker/fonts")
+async def harker_fonts(refresh: bool = False):
+    try:
+        from modules.Harker import available_fonts
+        return {"fonts": await run_in_threadpool(available_fonts, refresh)}
+    except ImportError as exc:
+        raise HTTPException(status_code=503, detail="Harker dependencies are missing. Install requirements.txt.") from exc
+
+
+@app.post("/api/plots/harker")
+async def harker_plot(payload: Dict[str, Any] = Body(...)):
+    try:
+        from modules.Harker import render_harker
+        result = await run_in_threadpool(render_harker, payload)
+        return JSONResponse(content=result)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except ImportError as exc:
+        raise HTTPException(status_code=503, detail="Harker dependencies are missing. Install requirements.txt.") from exc
 
 
 
