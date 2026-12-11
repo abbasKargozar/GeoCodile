@@ -118,6 +118,7 @@ def prepare_harker(payload):
         frame[col] = pd.to_numeric(frame[col], errors="coerce")
     frame = frame.replace([np.inf, -np.inf], np.nan)
     frame = frame.mask(frame < 0)
+    valid_input = frame.copy() if payload.get("include_audit") else None
     if basis == "anhydrous":
         complete = frame.notna().all(axis=1) & (frame.sum(axis=1) > 0)
         incomplete_count = int((~complete).sum())
@@ -125,7 +126,35 @@ def prepare_harker(payload):
         with warnings.catch_warnings():
             warnings.filterwarnings("ignore", message="Non-positive entries found.*")
             frame = renormalise(frame.where(valid), components=components, scale=100)
-    return frame, {"x": x, "ys": ys, "basis": basis, "components": components, "total": len(rows), "missing": missing if basis == "anhydrous" else [], "incomplete_count": incomplete_count}
+    return frame, {"x": x, "ys": ys, "basis": basis, "components": components, "total": len(rows), "missing": missing if basis == "anhydrous" else [], "incomplete_count": incomplete_count, "valid_input": valid_input}
+
+
+def harker_audit(payload, frame, info):
+    columns = info["components"] if info["basis"] == "anhydrous" else [info["x"], *info["ys"]]
+    samples = []
+    for index, row in enumerate(payload["rows"]):
+        cleaned = {column: None if pd.isna(info["valid_input"].iloc[index][column]) else float(info["valid_input"].iloc[index][column]) for column in columns}
+        values = {column: None if pd.isna(frame.iloc[index][column]) else float(frame.iloc[index][column]) for column in columns}
+        total = sum(value for value in cleaned.values() if value is not None) if info["basis"] == "anhydrous" else None
+        panels = {}
+        for column in info["ys"]:
+            plotted = values[info["x"]] is not None and values[column] is not None
+            invalid = [key for key in columns if cleaned[key] is None]
+            reason = None
+            if not plotted:
+                if info["basis"] == "anhydrous" and not total:
+                    reason = "No positive component sum"
+                elif info["basis"] == "anhydrous" and not payload.get("allow_incomplete_rows") and invalid:
+                    reason = "Incomplete composition: " + ", ".join(invalid)
+                else:
+                    reason = "Missing, nonnumeric, nonfinite or negative axis value: " + ", ".join(key for key in (info["x"], column) if cleaned[key] is None)
+            panels[column] = {"plotted": plotted, "x": values[info["x"]], "y": values[column], "reason": reason}
+        samples.append({"input": {column: row.get(column) for column in columns}, "valid_input": cleaned,
+                        "component_sum": total, "normalized": values if info["basis"] == "anhydrous" else None, "panels": panels})
+    return {"engine": "GeoCodile server (pandas and pyrolite)", "basis": info["basis"], "unit": "wt.% (assumed when not specified)",
+            "x": info["x"], "y": info["ys"], "components": info["components"], "missing_components": info["missing"],
+            "formula": "normalized oxide = valid input oxide / sum of valid components × 100" if info["basis"] == "anhydrous" else "Values are plotted as reported; no normalization is applied.",
+            "allow_partial_oxides": bool(payload.get("allow_partial_oxides")), "allow_incomplete_rows": bool(payload.get("allow_incomplete_rows")), "samples": samples}
 
 
 def marker_for(value):
@@ -460,4 +489,4 @@ def render_harker(payload):
             plt.close(figure)
     return {"image": base64.b64encode(buffer.getvalue()).decode("ascii"), "diagnostics": diagnostics,
             "basis": info["basis"], "components": info["components"], "total": info["total"],
-            "fallback_symbols": sorted(fallback_symbols), "missing": info["missing"], "incomplete_count": info["incomplete_count"], "format": output_format, "legend_bounds": legend_bounds, "legend_items": legend_items, "points": points, "edit_regions": edit_regions}
+            "fallback_symbols": sorted(fallback_symbols), "missing": info["missing"], "incomplete_count": info["incomplete_count"], "format": output_format, "legend_bounds": legend_bounds, "legend_items": legend_items, "points": points, "edit_regions": edit_regions, "audit": harker_audit(payload, frame, info) if payload.get("include_audit") else None}

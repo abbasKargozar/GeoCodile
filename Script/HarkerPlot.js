@@ -935,7 +935,7 @@
           legend_align: plot.payload?.settings?.legend_align || "left",
           legend_row_spacing: plot.payload?.settings?.legend_row_spacing, legend_labels: plot.payload?.settings?.legend_labels || {},
           legend_item_styles: plot.payload?.settings?.legend_item_styles || {}}};
-      const result = await drawPreview(payload);
+      const result = await drawPreview({...payload, include_audit: true});
       if (id !== requestId || plot !== activePlot) return;
       if (!data.isCurrent()) { status.textContent = "Dataset changed; select the diagram again."; return; }
       imageData = result.image;
@@ -959,7 +959,14 @@
       const partial = result.missing?.length ? ` Partial composition; missing columns: ${result.missing.join(", ")}.` : "";
       const incomplete = result.basis === "anhydrous" && result.incomplete_count ? ` ${result.incomplete_count} sample(s) have missing oxide values${payload.allow_incomplete_rows ? "; available oxides used" : "; excluded from normalization"}.` : "";
       status.textContent = `${summary}.${components}${partial}${incomplete}${fallback}`;
-      plot.reportCalculation?.(`${x} variation: ${ys.length} panel(s), ${rows.length} sample(s), ${payload.basis} basis. ${summary}.${components}${partial}${incomplete}${fallback}`);
+      const idColumn = data.columns.find(column => /^(sample|sample[ _]?(id|no|name)|id)$/i.test(column.trim()));
+      const audit = result.audit ? {...result.audit, dataset: data.name || "Dataset", created_at: new Date().toISOString(),
+        total_sheet_rows: data.totalRows ?? rows.length, included_rows: rows.length, sample_id_column: idColumn || null,
+        note: "Panel counts include valid values outside the visible axis limits. Rows excluded by the sheet filter are not included in this report.",
+        axis_limits: {x: [payload.settings.x_min, payload.settings.x_max], y: payload.settings.y_axes}, diagnostics: result.diagnostics,
+        samples: result.audit.samples.map((sample, index) => ({sheet_row: (data.rowIndices?.[index] ?? index) + 1,
+          sample_id: idColumn ? data.rows[index][idColumn] ?? null : null, ...sample}))} : null;
+      plot.reportCalculation?.(`${x} variation: ${ys.length} panel(s), ${rows.length} sample(s), ${payload.basis} basis. ${summary}.${components}${partial}${incomplete}${fallback}`, audit);
       saveControls(plot);
       return true;
     } catch (error) {

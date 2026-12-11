@@ -9,7 +9,7 @@ from fastapi import UploadFile
 from openpyxl import Workbook
 
 from main import confirm_data_payload, import_data_file, validate_data_payload
-from modules.Data_Reader import handle_pdf_data, merge_multipage_pdf_tables
+from modules.Data_Reader import handle_pdf_data, merge_multipage_pdf_tables, validate_dataframe_payload
 
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -21,6 +21,18 @@ async def upload(name, contents):
 
 
 class FileImportTests(unittest.IsolatedAsyncioTestCase):
+    def test_validation_reports_empty_rows_columns_and_missing_values(self):
+        payload = {"columns": ["Sample", "Fe", "Cu", "color"], "rows": [
+            {"Sample": "001", "Fe": 0, "Cu": "NaN", "color": "#0000ff"},
+            {"Sample": "", "Fe": None, "Cu": "NA", "color": "#0000ff"},
+        ]}
+        result = validate_dataframe_payload(payload)
+        self.assertTrue(result["success"])
+        self.assertTrue(any("Empty columns detected: Cu" in warning for warning in result["warnings"]))
+        self.assertTrue(any("Empty rows detected: 2" in warning for warning in result["warnings"]))
+        self.assertTrue(any("Missing values detected: 4" in warning for warning in result["warnings"]))
+        self.assertFalse(any("Empty columns detected: Fe" in warning for warning in result["warnings"]))
+
     def test_pdf_element_header_nd_is_not_a_detection_limit_row(self):
         pages = [
             [[['Dy', 'Er', 'Eu', 'Fe', 'Gd', 'Hf', 'In', 'K', 'La', 'Li'],

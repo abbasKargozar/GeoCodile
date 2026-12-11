@@ -6,6 +6,19 @@
     'use strict';
 
     let initialized = false;
+    let sidebarContext = 'sheet';
+    const sidebarStates = { logs: true };
+    let syncSidebarState = () => {};
+
+    function setSidebarContext(context) {
+        const sidebar = document.getElementById('options-sidebar');
+        if (!sidebar || context === sidebarContext) return;
+        sidebarStates[sidebarContext] = sidebar.classList.contains('collapsed');
+        sidebarContext = context;
+        sidebar.dataset.context = context;
+        sidebar.classList.toggle('collapsed', sidebarStates[context] ?? false);
+        syncSidebarState();
+    }
 
     function initSidebarCollapse() {
         const btn = document.getElementById('btn-toggle-sidebar');
@@ -19,10 +32,12 @@
         const syncState = () => {
             const isCollapsed = sidebar.classList.contains('collapsed');
             btn.setAttribute('aria-expanded', String(!isCollapsed));
-            btn.setAttribute('aria-label', isCollapsed ? 'Expand options panel' : 'Collapse options panel');
-            btn.title = isCollapsed ? 'Expand Options Panel' : 'Collapse Options Panel';
+            const panelName = sidebarContext === 'logs' ? 'help' : 'options';
+            btn.setAttribute('aria-label', `${isCollapsed ? 'Expand' : 'Collapse'} ${panelName} panel`);
+            btn.title = `${isCollapsed ? 'Expand' : 'Collapse'} ${panelName} panel`;
         };
 
+        syncSidebarState = syncState;
         syncState();
 
         btn.addEventListener('click', (e) => {
@@ -83,5 +98,5 @@
         initTabs();
     }
 
-    window.ThemeToggle = { init };
+    window.ThemeToggle = { init, setSidebarContext };
 })(window, document);

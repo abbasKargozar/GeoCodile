@@ -139,7 +139,7 @@
         const valid = sum > 0 && (complete || payload.allow_incomplete_rows);
         values = Object.fromEntries(components.map((column, index) => [column, valid ? parts[index] / sum * 100 : NaN]));
       }
-      return {row, x: values ? values[x] : number(row[x]), values: ys.map(column => values ? values[column] : number(row[column])),
+      return {row, normalized: values, x: values ? values[x] : number(row[x]), values: ys.map(column => values ? values[column] : number(row[column])),
         marker: markerFor(symbolColumn ? row[symbolColumn] : 19), color: colorFor(colorColumn ? row[colorColumn] : null)};
     });
     const fallbacks = new Set();
@@ -261,8 +261,33 @@
       context.direction = "inherit";
       legendBounds = [left / width, top / height, legendWidth / width, boxHeight / height];
     }
+    const auditColumns = payload.basis === "anhydrous" ? components : [x, ...ys];
+    const audit = !payload.include_audit ? null : {
+      engine: "GeoCodile browser preview", basis: payload.basis, unit: "wt.% (assumed when not specified)",
+      x, y: ys, components, missing_components: missing,
+      formula: payload.basis === "anhydrous" ? "normalized oxide = valid input oxide / sum of valid components × 100" : "Values are plotted as reported; no normalization is applied.",
+      allow_partial_oxides: !!payload.allow_partial_oxides, allow_incomplete_rows: !!payload.allow_incomplete_rows,
+      samples: samples.map(sample => {
+        const input = Object.fromEntries(auditColumns.map(column => [column, sample.row[column] ?? null]));
+        const cleaned = Object.fromEntries(auditColumns.map(column => [column, Number.isFinite(number(sample.row[column])) ? number(sample.row[column]) : null]));
+        const sum = payload.basis === "anhydrous" ? Object.values(cleaned).reduce((total, value) => total + (value ?? 0), 0) : null;
+        return {input, valid_input: cleaned, component_sum: sum,
+          normalized: sample.normalized && Object.fromEntries(Object.entries(sample.normalized).map(([column, value]) => [column, Number.isFinite(value) ? value : null])),
+          panels: Object.fromEntries(ys.map((column, index) => {
+            const plotted = Number.isFinite(sample.x) && Number.isFinite(sample.values[index]);
+            let reason = null;
+            if (!plotted) {
+              const invalid = auditColumns.filter(key => cleaned[key] === null);
+              reason = payload.basis === "anhydrous" && !(sum > 0) ? "No positive component sum"
+                : payload.basis === "anhydrous" && !payload.allow_incomplete_rows && invalid.length ? `Incomplete composition: ${invalid.join(", ")}`
+                : `Missing, nonnumeric, nonfinite or negative axis value: ${[x, column].filter(key => cleaned[key] === null).join(", ")}`;
+            }
+            return [column, {plotted, x: Number.isFinite(sample.x) ? sample.x : null, y: Number.isFinite(sample.values[index]) ? sample.values[index] : null, reason}];
+          }))};
+      })
+    };
     return {image: canvas.toDataURL("image/png"), diagnostics, points, edit_regions: editRegions, legend_bounds: legendBounds, legend_items: legendItems,
-      basis: payload.basis, components, fallback_symbols: [...fallbacks].sort(), missing, incomplete_count: incompleteCount};
+      basis: payload.basis, components, fallback_symbols: [...fallbacks].sort(), missing, incomplete_count: incompleteCount, audit};
   }
 
   window.HarkerPreview = {render};

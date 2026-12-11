@@ -80,6 +80,21 @@ test("partial normalization preserves missing values and validates oxide sets", 
   assert.equal(render({basis: "raw", x: "SiO2 ppm", ys: ["MgO"]}), null);
 });
 
+test("calculation audit uses preview values and identifies exclusions", () => {
+  const {render} = preview();
+  const payload = {columns: ["SiO2", "MgO", "FeO"], x: "SiO2", ys: ["MgO"], basis: "anhydrous",
+    allow_partial_oxides: true, include_audit: true, settings: {},
+    rows: [{SiO2: 50, MgO: 10, FeO: 5}, {SiO2: 60, MgO: 10, FeO: "<0.1"}]};
+  let audit = render(payload).audit;
+  assert.equal(audit.samples[0].component_sum, 65);
+  assert.ok(Math.abs(audit.samples[0].normalized.SiO2 - 50 / 65 * 100) < 1e-10);
+  assert.match(audit.samples[1].panels.MgO.reason, /FeO/);
+  payload.allow_incomplete_rows = true;
+  audit = render(payload).audit;
+  assert.equal(audit.samples[1].panels.MgO.plotted, true);
+  assert.equal(audit.samples[1].component_sum, 70);
+});
+
 test("narrow legends use more rows and preserve every entry", () => {
   const {render, canvas, labels} = preview();
   const payload = {columns: ["SiO2", "MgO", "Group"], x: "SiO2", ys: ["MgO"], basis: "raw",

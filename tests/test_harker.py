@@ -75,6 +75,20 @@ class HarkerTests(unittest.TestCase):
         self.assertAlmostEqual(partial.loc[1, "SiO2"], 60 / 75 * 100)
         self.assertTrue(np.isnan(partial.loc[1, "FeO"]))
 
+    def test_audit_reports_actual_normalized_values_and_exclusions(self):
+        payload = {"columns": ["SiO2", "MgO", "FeO"], "rows": [
+            {"SiO2": 50, "MgO": 10, "FeO": 5}, {"SiO2": 60, "MgO": 10, "FeO": "<0.1"}],
+            "x": "SiO2", "ys": ["MgO"], "basis": "anhydrous", "allow_partial_oxides": True, "include_audit": True}
+        audit = render_harker(payload)["audit"]
+        self.assertEqual(audit["samples"][0]["component_sum"], 65)
+        self.assertAlmostEqual(audit["samples"][0]["normalized"]["SiO2"], 50 / 65 * 100)
+        self.assertTrue(audit["samples"][0]["panels"]["MgO"]["plotted"])
+        self.assertIn("FeO", audit["samples"][1]["panels"]["MgO"]["reason"])
+        payload["allow_incomplete_rows"] = True
+        audit = render_harker(payload)["audit"]
+        self.assertTrue(audit["samples"][1]["panels"]["MgO"]["plotted"])
+        self.assertEqual(audit["samples"][1]["component_sum"], 70)
+
     def test_export_formats_and_custom_settings(self):
         payload = {"columns": ["SiO2", "MgO"], "rows": [{"SiO2": 50, "MgO": 8}],
                    "x": "SiO2", "ys": ["MgO"], "settings": {"font": "DejaVu Serif", "font_size": 14,

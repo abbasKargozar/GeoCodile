@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
     <link rel="stylesheet" href="./Style/stylish.css">
-    <link rel="stylesheet" href="./Style/main.css?v=sheet-controls2">
+    <link rel="stylesheet" href="./Style/main.css?v=log-sidebar1">
 
     <script src="./Script/ThemeManager.js"></script>
     <script src="./Script/MenuController.js" defer></script>
-    <script src="./Script/ThemeToggle.js" defer></script>
+    <script src="./Script/ThemeToggle.js?v=log-sidebar1" defer></script>
     <script src="./Script/manager.js" defer></script>
     <script src="./Script/header.js" defer></script>
     <script src="./Script/animator.js" defer></script>
@@ -14,10 +14,10 @@
     <script src="./Script/GridSelection.js?v=delete-selection1" defer></script>
     <script src="./Script/ImportTables.js" defer></script>
     <script src="./Script/SymbolLibrary.js?v=roman-serif1" defer></script>
-    <script src="./Script/HarkerPreview.js?v=plot-editor1" defer></script>
-    <script src="./Script/HarkerPlot.js?v=log-counters1" defer></script>
+    <script src="./Script/HarkerPreview.js?v=calculation-report1" defer></script>
+    <script src="./Script/HarkerPlot.js?v=calculation-report1" defer></script>
     <script src="./Script/PlotEditor.js?v=plot-editor2" defer></script>
-    <script src="./Script/AppCore.js?v=log-counters1" defer></script>
+    <script src="./Script/AppCore.js?v=log-sidebar1" defer></script>
 
 
 
@@ -825,7 +825,7 @@
      ========================================================================== -->
 <aside id="options-sidebar" class="sidebar-panel">
   <header class="sidebar-header">
-    <h2>OPTIONS</h2>
+    <h2 id="sidebar-heading">OPTIONS</h2>
     <button id="btn-toggle-sidebar" data-action="ui:toggle-sidebar" title="Toggle Sidebar">◀</button>
   </header>
 
@@ -957,8 +957,11 @@
 
     <div id="options-panel-logs" class="options-context-container hidden" data-context="logs">
       <fieldset class="options-group">
-        <legend>Log Settings</legend>
-        <p style="font-size: 11px; color: var(--text-muted);">Log configurations will be added here.</p>
+        <legend>Understanding logs</legend>
+        <p class="log-help-text"><strong>Activity</strong> records routine actions and successful operations. No action is usually needed.</p>
+        <p class="log-help-text"><strong>Warnings</strong> highlight items to review; they do not necessarily mean an operation failed. For below-detection values, check the original data and how they should be handled before analysis.</p>
+        <p class="log-help-text"><strong>Errors</strong> indicate an operation failed. Read the message, check the indicated data or settings, and try again.</p>
+        <p class="log-help-text"><strong>Calculations</strong> record calculation details and results. Review these entries to understand how a diagram or result was produced.</p>
       </fieldset>
     </div>
 
@@ -1017,7 +1020,7 @@
                         data-action="stage:switch-view"
                         data-target-view="logs">
                     <span class="tab-label" data-i18n="stage.tab.logs">Logs</span>
-                    <span id="badge-logs-alert" class="tab-badge badge-alert" hidden title="Total errors and warnings">0</span>
+                    <span id="badge-logs-alert" class="tab-badge badge-alert" hidden title="Errors">0</span>
                 </button>
 
             </div>
@@ -1240,9 +1243,10 @@
                     <input type="search" id="inp-logs-search" class="input-search-sm" placeholder="Search logs, sample IDs, formulas, or errors..." data-i18n-placeholder="logs.toolbar.search_placeholder">
                 </div>
                 <div class="logs-summary-counters">
-                    <span class="log-counter counter-error"><strong id="cnt-log-errors">0</strong> <span data-i18n="logs.counter.errors">Errors</span></span>
-                    <span class="log-counter counter-warn"><strong id="cnt-log-warnings">0</strong> <span data-i18n="logs.counter.warnings">Warnings</span></span>
-                    <span class="log-counter counter-calc"><strong id="cnt-log-calcs">0</strong> <span data-i18n="logs.counter.calculations">Calculations</span></span>
+                    <span class="log-counter counter-activity" tabindex="0" title="Routine actions and successful operations; usually no action is needed."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6H21"/></svg><strong id="cnt-log-activity">0</strong> <span>Activity</span></span>
+                    <span class="log-counter counter-error" tabindex="0" title="Operations that failed and may need your attention."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg><strong id="cnt-log-errors">0</strong> <span data-i18n="logs.counter.errors">Errors</span></span>
+                    <span class="log-counter counter-warn" tabindex="0" title="Items to review; a warning does not necessarily mean an operation failed."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3zM12 9v5m0 3h.01"/></svg><strong id="cnt-log-warnings">0</strong> <span data-i18n="logs.counter.warnings">Warnings</span></span>
+                    <span class="log-counter counter-calc" tabindex="0" title="Recorded calculations and their details."><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2m-8 3h2m4 0h2"/></svg><strong id="cnt-log-calcs">0</strong> <span data-i18n="logs.counter.calculations">Calculations</span></span>
                 </div>
             </div>
 

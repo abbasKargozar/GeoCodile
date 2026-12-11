@@ -256,12 +256,25 @@ def validate_dataframe_payload(payload: Dict[str, Any], committed: bool = False)
     if sample_column is None:
         warnings.append("No explicit sample ID column was found; plotting may use row numbers as labels.")
 
+    def is_missing(value):
+        return value is None or (isinstance(value, str) and value.strip().lower() in {"", "nan", "null", "none", "na", "n/a"})
+
     empty_columns = [
         column for column in columns
-        if all(row.get(column) in (None, "") for row in cleaned_rows)
+        if all(is_missing(row.get(column)) for row in cleaned_rows)
     ]
     if empty_columns:
         warnings.append(f"Empty columns detected: {', '.join(empty_columns)}.")
+
+    data_columns = [column for column in columns if column.strip().lower() not in {"symbol", "color", "colour"}] or columns
+    empty_rows = [index for index, row in enumerate(cleaned_rows, start=1) if all(is_missing(row.get(column)) for column in data_columns)]
+    if empty_rows:
+        shown = ", ".join(map(str, empty_rows[:20]))
+        warnings.append(f"Empty rows detected: {shown}{' (and more)' if len(empty_rows) > 20 else ''}.")
+
+    missing_count = sum(is_missing(row.get(column)) for row in cleaned_rows for column in columns)
+    if missing_count:
+        warnings.append(f"Missing values detected: {missing_count} empty or NA/NaN cells.")
 
     raw_meta = payload.get("meta")
     metadata = dict(raw_meta) if isinstance(raw_meta, dict) else {}

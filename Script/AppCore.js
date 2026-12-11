@@ -76,12 +76,25 @@
     counts: { total: 0, info: 0, warn: 0, error: 0, calc: 0 },
     entries: [],
 
-    log(level, category, message, savedTime = null) {
+    guidance(level, category, message) {
+      if (/empty columns/i.test(message)) return "These columns contain no values. Review them in Sheet and fill or remove them if needed for your analysis.";
+      if (/empty rows/i.test(message)) return "These rows contain no values. Check the row numbers in Sheet and fill or remove them if appropriate.";
+      if (/missing values/i.test(message)) return "Empty and NA/NaN cells represent missing data. Review the affected cells; some calculations may skip samples with missing values.";
+      if (/censored|below.detection/i.test(message)) return "These values are preserved as written. Review the detection limits and choose an appropriate treatment before analysis.";
+      if (/sample id/i.test(message)) return "Check whether the dataset has a sample ID column and give it a recognizable name if sample labels are needed.";
+      if (/header row/i.test(message)) return "Check that the detected headers and imported rows match the source file.";
+      if (level === "ERROR") return "The operation could not be completed. Check the message, source data and settings, then try again.";
+      if (level === "WARN") return "Review the message and the relevant data or settings. A warning does not necessarily mean the operation failed.";
+      if (level === "CALC") return "This entry records a calculation. Review its details when checking your results.";
+      return "This entry records a routine activity or successful operation. No action is usually needed.";
+    },
+
+    log(level, category, message, savedTime = null, audit = null) {
       const stream = document.getElementById("logs-console-stream");
       const now = new Date();
       const pad = (n) => String(n).padStart(2, "0");
       const timeStr = savedTime || `${now.getFullYear()}/${now.toLocaleString("en", { month: "short" }).toLowerCase()}/${pad(now.getDate())}  ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-      this.entries.push({level, category: String(category), message: String(message || ""), time: timeStr});
+      this.entries.push({level, category: String(category), message: String(message || ""), time: timeStr, ...(audit ? {audit} : {})});
 
       this.counts.total += 1;
       if (level === "INFO" || level === "OK") this.counts.info += 1;
@@ -114,6 +127,37 @@
       msgSpan.textContent = `[${this.counts.total}][${timeStr}]: ${String(message || "")}`;
 
       entry.append(tsSpan, lvlSpan, catSpan, msgSpan);
+      const details = document.createElement("details");
+      details.className = "log-guidance";
+      const summary = document.createElement("summary");
+      summary.textContent = "Help";
+      const guidance = document.createElement("p");
+      guidance.textContent = this.guidance(level, category, String(message || ""));
+      details.append(summary, guidance);
+      entry.appendChild(details);
+      if (audit && typeof audit === "object") {
+        const report = document.createElement("details");
+        report.className = "log-report";
+        const heading = document.createElement("summary");
+        heading.textContent = "Calculation details";
+        const download = document.createElement("button");
+        download.type = "button";
+        download.textContent = "Download report (JSON)";
+        const content = document.createElement("pre");
+        report.addEventListener("toggle", () => {
+          if (report.open && !content.textContent) content.textContent = JSON.stringify(audit, null, 2);
+        });
+        download.addEventListener("click", () => {
+          const url = URL.createObjectURL(new Blob([JSON.stringify(audit, null, 2)], {type: "application/json"}));
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "harker-calculation-report.json";
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
+        report.append(heading, download, content);
+        entry.appendChild(report);
+      }
       stream.appendChild(entry);
 
       while (stream.children.length > this.maxEntries) {
@@ -130,11 +174,13 @@
       };
       setTxt("log-count-total", this.counts.total);
       setTxt("log-count-info", this.counts.info);
+      setTxt("cnt-log-activity", this.counts.info);
       setTxt("cnt-log-warnings", this.counts.warn);
       setTxt("cnt-log-errors", this.counts.error);
       setTxt("cnt-log-calcs", this.counts.calc);
       const badge = document.getElementById("badge-logs-alert");
-      if (badge) { badge.textContent = String(this.counts.error + this.counts.warn); badge.hidden = !this.counts.error && !this.counts.warn; }
+      if (badge) { badge.textContent = String(this.counts.error); badge.hidden = !this.counts.error; }
+      document.getElementById("cnt-log-errors")?.classList.toggle("has-errors", this.counts.error > 0);
     },
 
     clear() {
@@ -151,7 +197,7 @@
       for (const entry of entries) {
         if (!entry || !["INFO", "OK", "WARN", "ERROR", "CALC"].includes(entry.level) ||
             typeof entry.category !== "string" || typeof entry.message !== "string" || typeof entry.time !== "string") continue;
-        this.log(entry.level, entry.category, entry.message, entry.time);
+        this.log(entry.level, entry.category, entry.message, entry.time, entry.audit);
       }
     }
   };
@@ -167,6 +213,11 @@
     };
 
     if (!viewMap[targetView]) return;
+
+    window.ThemeToggle?.setSidebarContext(targetView);
+
+    const sidebarHeading = document.getElementById("sidebar-heading");
+    if (sidebarHeading) sidebarHeading.textContent = targetView === "logs" ? "HELP" : "OPTIONS";
 
     Object.keys(viewMap).forEach((key) => {
       const isTarget = key === targetView;
@@ -1736,7 +1787,7 @@
           activateDataset(firstIndex + selected);
         }
         Logger.restore(project.logs);
-        window.HarkerPlot?.restore(project.plots, restoredDatasets, plotDataProvider, message => Logger.log("ERROR", "HARKER", message), message => Logger.log("CALC", "HARKER", message));
+        window.HarkerPlot?.restore(project.plots, restoredDatasets, plotDataProvider, message => Logger.log("ERROR", "HARKER", message), (message, audit) => Logger.log("CALC", "HARKER", message, null, audit));
         Logger.log("OK", "PROJECT", `Restored '${file.name}': ${restoredDatasets.length} sheet(s) and ${project.plots?.items?.length || 0} plot(s).`);
         return;
       }
@@ -1767,7 +1818,7 @@
       );
     } catch (err) {
       if (err.name === "AbortError") {
-        Logger.log("WARN", "IMPORT", `Upload of '${file.name}' cancelled.`);
+        Logger.log("INFO", "IMPORT", `Upload of '${file.name}' cancelled.`);
         return;
       }
       Logger.log("ERROR", "NETWORK", `Upload error: ${err.message}`);
@@ -1859,7 +1910,7 @@
       const revision = gridRevision;
       const rowIndices = [...visibleRowIndices];
       const isCurrent = () => Boolean(sourceDataset) && dataset === sourceDataset && dataset === DATASETS[activeDatasetIndex] && revision === gridRevision;
-      return {columns: APP_STATE.columns, rows: visibleRowIndices.map(index => APP_STATE.rows[index]),
+      return {columns: APP_STATE.columns, rows: visibleRowIndices.map(index => APP_STATE.rows[index]), rowIndices, totalRows: APP_STATE.rows.length,
         name: APP_STATE.datasetName, sourceActive: Boolean(sourceDataset) && dataset === sourceDataset,
         committed: APP_STATE.committed,
         isCurrent,
@@ -1917,7 +1968,7 @@
       switchWorkspaceView("plot");
       document.getElementById("plot-edit-message").hidden = true;
       const sourceDataset = DATASETS[activeDatasetIndex];
-      window.HarkerPlot.open(action, plotDataProvider(sourceDataset), message => Logger.log("ERROR", "HARKER", message), sourceDataset, message => Logger.log("CALC", "HARKER", message));
+      window.HarkerPlot.open(action, plotDataProvider(sourceDataset), message => Logger.log("ERROR", "HARKER", message), sourceDataset, (message, audit) => Logger.log("CALC", "HARKER", message, null, audit));
       return;
     }
 
