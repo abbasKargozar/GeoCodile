@@ -467,9 +467,10 @@
 
   function paintGridSelection() {
     const table = document.getElementById("geochem-dataframe");
-    const rows = new Map(), columns = new Map(), next = new Set();
+    const rows = new Map(), columns = new Map(), next = new Set(), selectedRows = new Set();
     for (const key of selectedCells) {
       const [rowIndex, name] = SheetEdits.position(key);
+      selectedRows.add(rowIndex);
       const row = renderedGridRows.get(rowIndex);
       const col = gridSelection.columnPositions.get(name);
       if (col === undefined) continue;
@@ -484,7 +485,7 @@
     for (const el of highlightedElements) if (!next.has(el)) el.classList.remove("is-selected");
     for (const el of next) if (!highlightedElements.has(el)) el.classList.add("is-selected");
     highlightedElements = next;
-    const samples = new Set(Array.from(selectedCells, key => SheetEdits.position(key)[0])).size;
+    const samples = selectedRows.size;
     const status = document.getElementById("status-selected-samples");
     if (status) status.textContent = `Selected: ${samples} sample${samples === 1 ? "" : "s"}`;
     const createButton = document.getElementById("btn-sidebar-selection-table");
@@ -1166,6 +1167,7 @@
       "btn-edit-dataframe",
       "btn-sidebar-validate",
       "btn-sidebar-edit",
+      "btn-sidebar-iron",
       "btn-sidebar-confirm",
       "btn-sidebar-clear",
       "btn-sidebar-symbol",
@@ -1357,6 +1359,115 @@
       rows: APP_STATE.rows.map((row, index) => ({ ...row, [name]: styles[index % styles.length] }))
     }, `add ${name} column`);
     Logger.log("OK", "STYLE", `${name} column added.`);
+  }
+
+  function openIronEstimateDialog() {
+    if (APP_STATE.committed || !APP_STATE.rows.length) return;
+    const dialog = document.getElementById("iron-estimate-dialog");
+    if (!dialog || dialog.open) return;
+    const form = dialog.querySelector("form"), fields = form.elements;
+    const status = document.getElementById("iron-estimate-status"), preview = document.getElementById("iron-estimate-preview");
+    const dataset = DATASETS[activeDatasetIndex], revision = gridRevision;
+    let proposed = null;
+    form.reset();
+    for (const name of ["total", "silica", "sodium", "potassium"]) {
+      const select = fields[name];
+      select.replaceChildren();
+      for (const value of ["", ...APP_STATE.columns]) {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value || "Choose a column";
+        select.appendChild(option);
+      }
+    }
+    const invalidate = () => {
+      proposed = null;
+      fields.apply.disabled = true;
+      preview.textContent = "";
+      status.textContent = "Choose inputs and preview the calculation before applying it.";
+      const methodHelp = document.getElementById("iron-estimate-method-help");
+      methodHelp.textContent = IronSpeciation.definitions[fields.method.value]?.guidance || "";
+      methodHelp.hidden = !methodHelp.textContent;
+      document.getElementById("iron-estimate-oxides").hidden = fields.method.value === "ratio";
+      document.getElementById("iron-estimate-ratio").hidden = fields.method.value !== "ratio";
+    };
+    form.oninput = invalidate;
+    form.onchange = invalidate;
+    fields.cancel.onclick = () => dialog.close();
+    fields.preview.onclick = () => {
+      invalidate();
+      const options = Object.fromEntries(["total", "basis", "method", "silica", "sodium", "potassium", "ratio"].map(name => [name, fields[name].value]));
+      const inputs = options.method === "ratio" ? [options.total] : [options.total, options.silica, options.sodium, options.potassium];
+      if (!options.total || !options.basis || !options.method || inputs.some(value => !value)) {
+        status.textContent = "Choose the total-iron basis, method, and all required columns.";
+        return;
+      }
+      if (new Set(inputs).size !== inputs.length || inputs.some(column => /(?:ppm|ppb|ug\/g|µg\/g|mg\/kg|g\/t)[\s)\]]*$/i.test(column))) {
+        status.textContent = "Choose distinct columns measured in wt.%.";
+        return;
+      }
+      if (APP_STATE.columns.some(column => column !== options.total && ["FeO", "Fe2O3"].includes(window.HarkerPlot?.oxide(column)))) {
+        status.textContent = "Another FeO or Fe2O3 column already exists. Existing iron measurements cannot be overwritten.";
+        return;
+      }
+      let originalColumn = options.total;
+      if (["FeO", "Fe2O3"].includes(window.HarkerPlot?.oxide(options.total))) {
+        const base = `Original ${options.total} (total as ${options.basis})`;
+        originalColumn = base;
+        let suffix = 2;
+        while (APP_STATE.columns.some(column => column.toLowerCase() === originalColumn.toLowerCase())) originalColumn = `${base} ${suffix++}`;
+      }
+      const results = APP_STATE.rows.map(row => IronSpeciation.estimate(row, options));
+      const valid = results.filter(result => result.reason === null).length;
+      const extrapolated = results.filter(result => result.warnings?.length).length;
+      const definition = IronSpeciation.definitions[options.method];
+      status.textContent = `${valid} of ${results.length} rows can be estimated.${extrapolated ? ` ${extrapolated} outside the illustrative SiO2 range; see report.` : ""} ${definition.reference} Results are estimates; ${originalColumn === options.total ? "the original total-iron column remains unchanged" : `the original column will be preserved as '${originalColumn}'`}.`;
+      const lines = results.slice(0, 10).map((result, index) => result.reason ? `Row ${index + 1}: ${result.reason}` : `Row ${index + 1}: FeO ${result.feo.toPrecision(7)}; Fe2O3 ${result.fe2o3.toPrecision(7)} wt.%`);
+      preview.textContent = `${definition.formula}\nFeO(total) = FeO + ${IronSpeciation.factor} × Fe2O3\n${lines.join("\n")}${results.length > 10 ? "\n…" : ""}`;
+      if (valid) {
+        proposed = {options, results, definition, originalColumn};
+        fields.apply.disabled = false;
+      }
+    };
+    form.onsubmit = event => {
+      event.preventDefault();
+      if (!proposed || dataset !== DATASETS[activeDatasetIndex] || revision !== gridRevision || APP_STATE.committed) {
+        invalidate();
+        status.textContent = "The sheet changed. Close this dialog and preview the current sheet again.";
+        return;
+      }
+      const {options, results, definition, originalColumn} = proposed;
+      const dimensions = gridDimensions.get(dataset);
+      const rows = APP_STATE.rows.map((row, index) => {
+        const next = {...row};
+        if (originalColumn !== options.total) {
+          next[originalColumn] = next[options.total];
+          delete next[options.total];
+        }
+        next.FeO = results[index].feo;
+        next.Fe2O3 = results[index].fe2o3;
+        const height = dimensions?.rows.get(row);
+        if (height !== undefined) dimensions.rows.set(next, height);
+        return next;
+      });
+      const audit = {dataset: APP_STATE.datasetName, method: options.method, reference: definition.reference, formula: definition.formula,
+        conversion: `FeO(total) = FeO + ${IronSpeciation.factor} × Fe2O3`, total_column: options.total, retained_total_column: originalColumn, total_basis: options.basis,
+        specified_ratio: options.method === "ratio" ? Number(options.ratio) : null, values_are_estimates: true,
+        samples: results.map((result, index) => ({sheet_row: index + 1,
+          raw_input: Object.fromEntries((options.method === "ratio" ? [options.total] : [options.total, options.silica, options.sodium, options.potassium]).map(column => [column, APP_STATE.rows[index][column] ?? null])), ...result}))};
+      const meta = {...APP_STATE.meta};
+      if (originalColumn !== options.total) {
+        meta[originalColumn] = meta[options.total];
+        delete meta[options.total];
+      }
+      const columns = APP_STATE.columns.flatMap(column => column === options.total ? [originalColumn, "FeO", "Fe2O3"] : [column]);
+      changeGridStructure({columns, rows,
+        meta: {...meta, FeO: "<dbl>", Fe2O3: "<dbl>"}}, "add estimated iron oxides");
+      Logger.log("CALC", "IRON", `Estimated FeO and Fe2O3 for ${results.filter(result => result.reason === null).length} of ${results.length} rows; source values retained.`, null, audit);
+      dialog.close();
+    };
+    invalidate();
+    dialog.showModal();
   }
 
   function transposeDataGrid() {
@@ -2045,6 +2156,11 @@
 
       case "sheet:add-symbol": {
         addStyleColumn("symbol");
+        break;
+      }
+
+      case "sheet:estimate-iron": {
+        openIronEstimateDialog();
         break;
       }
 

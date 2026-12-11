@@ -20,6 +20,7 @@ import pandas as pd
 from modules.Data_Reader import parse_chemical_header
 
 MAJOR = ("SiO2", "TiO2", "Al2O3", "FeOT", "Fe2O3T", "FeO", "Fe2O3", "MnO", "MgO", "CaO", "Na2O", "K2O", "P2O5")
+INDEX_INPUTS = (*MAJOR, "BaO", "SrO")
 REQUIRED = ("SiO2", "TiO2", "Al2O3", "MnO", "MgO", "CaO", "Na2O", "K2O", "P2O5")
 IRON = ("FeOT", "Fe2O3T", "FeO", "Fe2O3")
 MARKERS = {0: ("s", False), 1: ("o", False), 2: ("^", False), 3: ("+", False), 4: ("x", False), 5: ("D", False), 6: ("v", False), 7: ("s", False), 8: ("*", False), 9: ("D", False), 10: ("o", False), 11: ("v", False), 12: ("s", False), 13: ("o", False), 14: ("s", False), 15: ("s", True), 16: ("o", True), 17: ("^", True), 18: ("D", True), 19: ("o", True), 20: (".", True), 21: ("o", True), 22: ("s", True), 23: ("D", True), 24: ("^", True), 25: ("v", True)}
@@ -69,6 +70,8 @@ def available_fonts(refresh=False):
 
 
 def prepare_harker(payload):
+    if payload.get("index"):
+        return prepare_index_plot(payload)
     columns, rows = payload.get("columns"), payload.get("rows")
     if not isinstance(columns, list) or not isinstance(rows, list) or not rows:
         raise ValueError("A nonempty table is required.")
@@ -129,7 +132,65 @@ def prepare_harker(payload):
     return frame, {"x": x, "ys": ys, "basis": basis, "components": components, "total": len(rows), "missing": missing if basis == "anhydrous" else [], "incomplete_count": incomplete_count, "valid_input": valid_input}
 
 
+def prepare_index_plot(payload):
+    from modules.Differentiation import DEFINITIONS, calculate_index
+
+    name, columns, rows, ys = (payload.get(key) for key in ("index", "columns", "rows", "ys"))
+    if name not in DEFINITIONS:
+        raise ValueError("Unknown differentiation index.")
+    if payload.get("basis", "raw") != "raw":
+        raise ValueError("Index diagrams currently require values as reported.")
+    if not isinstance(columns, list) or not isinstance(rows, list) or not rows or any(not isinstance(row, dict) for row in rows):
+        raise ValueError("A nonempty table is required.")
+    recognised = {column: parse_chemical_header(column) for column in columns if isinstance(column, str)}
+    recognised = {column: item for column, item in recognised.items() if item["normalized"] in INDEX_INPUTS}
+    if name == "di":
+        for column in columns:
+            if not isinstance(column, str):
+                continue
+            match = re.fullmatch(r"\s*(qz|or|ab|ne|lc|kp)\s*(?:\(\s*(?:wt\.?\s*)?%\s*\)|(?:wt\.?\s*)?%)?\s*", column, re.IGNORECASE)
+            if match:
+                canonical = {"qz": "Qz", "or": "Or", "ab": "Ab", "ne": "Ne", "lc": "Lc", "kp": "Kp"}[match.group(1).lower()]
+                recognised[column] = {"normalized": canonical, "unit": "%"}
+    if not isinstance(ys, list) or not ys or len(ys) > len(MAJOR) or len(set(ys)) != len(ys) or any(column not in recognised or recognised[column]["normalized"] not in MAJOR for column in ys):
+        raise ValueError(f"Choose between 1 and {len(MAJOR)} distinct oxide Y axes.")
+    by_name = {}
+    for column, item in recognised.items():
+        if item["unit"] not in (None, "%"):
+            raise ValueError(f"Column '{column}' must be in wt.%.")
+        if item["normalized"] in by_name:
+            raise ValueError(f"Multiple {item['normalized']} columns; choose an unambiguous dataset.")
+        by_name[item["normalized"]] = column
+    traces = [calculate_index(name, {key: row.get(column) for key, column in by_name.items()}) for row in rows]
+    if not any(trace["value"] is not None for trace in traces):
+        reasons = list(dict.fromkeys(trace["reason"] for trace in traces if trace["reason"]))
+        raise ValueError("No sample has a valid index. " + "; ".join(reasons[:3]))
+    x = str(payload.get("x") or name)
+    if x in recognised:
+        raise ValueError("The index name conflicts with an oxide column.")
+    frame = pd.DataFrame.from_records(rows, columns=ys)
+    for column in ys:
+        frame[column] = pd.to_numeric(frame[column], errors="coerce")
+    frame = frame.replace([np.inf, -np.inf], np.nan).mask(lambda values: values < 0)
+    frame[x] = [trace["value"] for trace in traces]
+    return frame, {"x": x, "ys": ys, "basis": "raw", "components": [], "total": len(rows), "missing": [],
+                   "incomplete_count": 0, "index": name, "traces": traces, "by_name": by_name}
+
+
 def harker_audit(payload, frame, info):
+    if info.get("index"):
+        samples = []
+        for position, trace in enumerate(info["traces"]):
+            panels = {}
+            for column in info["ys"]:
+                value = frame.iloc[position][column]
+                plotted = trace["value"] is not None and pd.notna(value)
+                panels[column] = {"plotted": plotted, "x": trace["value"], "y": float(value) if pd.notna(value) else None,
+                                  "reason": None if plotted else trace["reason"] or f"Invalid {column}."}
+            samples.append({"input": {column: payload["rows"][position].get(column) for column in info["by_name"].values()},
+                            "index_calculation": trace, "panels": panels})
+        return {"engine": "GeoCodile server", "basis": "raw", "unit": "wt.% (assumed when not specified)",
+                "x": info["x"], "y": info["ys"], "formula": info["traces"][0]["formula"], "samples": samples}
     columns = info["components"] if info["basis"] == "anhydrous" else [info["x"], *info["ys"]]
     samples = []
     for index, row in enumerate(payload["rows"]):
@@ -155,6 +216,14 @@ def harker_audit(payload, frame, info):
             "x": info["x"], "y": info["ys"], "components": info["components"], "missing_components": info["missing"],
             "formula": "normalized oxide = valid input oxide / sum of valid components × 100" if info["basis"] == "anhydrous" else "Values are plotted as reported; no normalization is applied.",
             "allow_partial_oxides": bool(payload.get("allow_partial_oxides")), "allow_incomplete_rows": bool(payload.get("allow_incomplete_rows")), "samples": samples}
+
+
+def prepare_index_preview(payload):
+    if not payload.get("index"):
+        raise ValueError("An index is required for this preview.")
+    frame, info = prepare_index_plot(payload)
+    values = [None if pd.isna(value) else float(value) for value in frame[info["x"]]]
+    return {"values": values, "audit": harker_audit(payload, frame, info)}
 
 
 def marker_for(value):
@@ -374,7 +443,6 @@ def render_harker(payload):
             figure_width = cols * 410
             figure_height = panels * 345 + 45 + legend_height * 100
             figure.suptitle(settings.get("title") or f"{info['x']} variation diagrams — {title}", fontsize=title_size, y=1 - 20 / figure_height, va="center")
-            figure.canvas.draw()
             renderer = figure.canvas.get_renderer()
             for panel, (axis, y) in enumerate(zip(axes.flat, info["ys"])):
                 options = axis_settings.get(y) or {}
@@ -453,8 +521,11 @@ def render_harker(payload):
                         artist.set_linewidth(artist.get_linewidth() * scale)
                 figure.set_size_inches(*page_size)
             buffer = io.BytesIO()
+            if output_format == "png":
+                figure.set_dpi(dpi)
             figure.savefig(buffer, format=output_format, dpi=dpi)
-            figure.canvas.draw()
+            if output_format != "png":
+                figure.canvas.draw()
             legend_bounds = None
             legend_items = []
             if legend is not None:

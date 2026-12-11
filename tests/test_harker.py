@@ -7,10 +7,86 @@ import numpy as np
 import matplotlib
 from PIL import Image
 
-from modules.Harker import Line2D, available_fonts, prepare_harker, render_harker, resolve_color
+from modules.Harker import Line2D, available_fonts, prepare_harker, prepare_index_preview, render_harker, resolve_color
 
 
 class HarkerTests(unittest.TestCase):
+    def test_index_preview_matches_rendered_calculation_and_exclusions(self):
+        payload = {"columns": ["MgO", "FeO", "SiO2"], "rows": [
+            {"MgO": 8, "FeO": 5, "SiO2": 50}, {"MgO": None, "FeO": 5, "SiO2": 60}],
+            "index": "mg_number", "x": "Mg#", "ys": ["SiO2"], "basis": "raw", "include_audit": True}
+        preview = prepare_index_preview(payload)
+        rendered = render_harker(payload)
+        self.assertEqual(preview["audit"], rendered["audit"])
+        self.assertAlmostEqual(preview["values"][0], 100 * (8 / 40.304) / (8 / 40.304 + 5 / 71.844))
+        self.assertIsNone(preview["values"][1])
+        self.assertFalse(preview["audit"]["samples"][1]["panels"]["SiO2"]["plotted"])
+
+    def test_cia_larsen_and_di_plot_inputs(self):
+        sample = {"SiO2": 49.26, "Al2O3": 13.64, "Fe2O3": 1.72, "FeO": 7.76, "MnO": 0.12,
+                  "MgO": 8.31, "CaO": 8.42, "Na2O": 1.9, "K2O": 5.02, "BaO": 0.22, "SrO": 0.07, "P2O5": 0.75,
+                  "Qz": 20, "Or": 25, "Ab": 30, "Ne": 0, "Lc": 0, "Kp": 0}
+        for index in ("cia", "larsen", "di"):
+            with self.subTest(index=index):
+                payload = {"columns": list(sample), "rows": [sample], "index": index, "x": index,
+                           "ys": ["SiO2"], "include_audit": True, "settings": {"format": "svg"}}
+                result = render_harker(payload)
+                self.assertEqual(result["diagnostics"][0]["plotted"], 1)
+                self.assertIsNotNone(result["audit"]["samples"][0]["index_calculation"]["value"])
+
+    def test_solidification_plot_and_audit_use_published_iron_convention(self):
+        sample = {"MgO": 7.7, "FeO": 9.4, "Fe2O3": 2.8, "Na2O": 1.3, "K2O": 0.3, "SiO2": 49.7}
+        payload = {"columns": list(sample), "rows": [sample, {**sample, "Fe2O3": None}],
+                   "index": "solidification", "x": "Solidification Index", "ys": ["MgO", "SiO2"],
+                   "basis": "raw", "include_audit": True, "settings": {"format": "svg"}}
+        result = render_harker(payload)
+        self.assertTrue(base64.b64decode(result["image"]).lstrip().startswith(b"<?xml"))
+        self.assertEqual(result["diagnostics"], [{"column": "MgO", "plotted": 1, "excluded": 1},
+                                                 {"column": "SiO2", "plotted": 1, "excluded": 1}])
+        trace = result["audit"]["samples"][0]["index_calculation"]
+        self.assertAlmostEqual(trace["value"], 100 * 7.7 / 21.5)
+        self.assertEqual(trace["inputs_wt_percent"]["Fe2O3"], 2.8)
+        self.assertIn("Missing Fe2O3", result["audit"]["samples"][1]["index_calculation"]["reason"])
+
+    def test_index_plot_rejects_ambiguous_headers_and_normalization(self):
+        payload = {"columns": ["MgO", "FeO", "MgO (%)"], "rows": [{"MgO": 1, "FeO": 2}],
+                   "index": "mg_number", "x": "Mg#", "ys": ["MgO"], "basis": "raw"}
+        with self.assertRaisesRegex(ValueError, "Multiple MgO"):
+            prepare_harker(payload)
+        payload["columns"] = ["MgO", "FeO"]
+        payload["basis"] = "anhydrous"
+        with self.assertRaisesRegex(ValueError, "as reported"):
+            prepare_harker(payload)
+
+    def test_index_plot_explains_when_all_samples_lack_required_inputs(self):
+        payload = {"columns": ["MgO", "FeO"], "rows": [{"MgO": 7, "FeO": 8}],
+                   "index": "solidification", "x": "Solidification Index", "ys": ["MgO"], "basis": "raw"}
+        with self.assertRaisesRegex(ValueError, "Missing Fe2O3"):
+            prepare_harker(payload)
+    def test_each_major_oxide_axis_uses_the_selected_values(self):
+        sample = {"SiO2": 48.29, "TiO2": 2.33, "Al2O3": 11.48, "MgO": 13.58, "CaO": 9.85}
+        for x in sample:
+            y = "MgO" if x == "SiO2" else "SiO2"
+            with self.subTest(x=x):
+                payload = {"columns": list(sample), "rows": [sample], "x": x, "ys": [y], "basis": "raw"}
+                frame, _ = prepare_harker(payload)
+                self.assertEqual(frame.loc[0, x], sample[x])
+                self.assertEqual(frame.loc[0, y], sample[y])
+
+    def test_published_kilauea_analysis_raw_and_rescaled_values(self):
+        sample = {"SiO2": 48.29, "TiO2": 2.33, "Al2O3": 11.48, "Fe2O3": 1.59, "FeO": 10.03,
+                  "MnO": 0.18, "MgO": 13.58, "CaO": 9.85, "Na2O": 1.90, "K2O": 0.44, "P2O5": 0.23}
+        payload = {"columns": list(sample), "rows": [sample], "x": "SiO2", "ys": ["MgO"], "basis": "raw"}
+        frame, _ = prepare_harker(payload)
+        self.assertEqual(frame.loc[0, "SiO2"], 48.29)
+        self.assertEqual(frame.loc[0, "MgO"], 13.58)
+        payload["basis"] = "anhydrous"
+        frame, info = prepare_harker(payload)
+        total = sum(sample[column] for column in info["components"])
+        self.assertAlmostEqual(frame.loc[0, "SiO2"], 100 * 48.29 / total)
+        self.assertAlmostEqual(frame.loc[0, "MgO"], 100 * 13.58 / total)
+        self.assertAlmostEqual(frame.loc[0].sum(), 100)
+
     def test_gcdkit_colors_and_hex_are_drawn_from_colour_column(self):
         self.assertEqual(resolve_color(1), "#000000")
         self.assertEqual(resolve_color("4"), "#0000ff")

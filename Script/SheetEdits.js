@@ -158,18 +158,28 @@
 
   function selectionTable(sheet, selected, visibleRows) {
     const selectedRows = new Set(), selectedColumns = new Set();
+    const rowCounts = new Map(), knownColumns = new Set(sheet.columns);
     const visible = new Set(visibleRows);
     for (const key of selected) {
       const [row, column] = position(key);
       if (!visible.has(row)) continue;
       selectedRows.add(row);
       selectedColumns.add(column);
+      if (knownColumns.has(column)) rowCounts.set(row, (rowCounts.get(row) || 0) + 1);
     }
     const columns = selected.size ? sheet.columns.filter(column => selectedColumns.has(column)) : [...sheet.columns];
     const sourceRows = selected.size ? visibleRows.filter(row => selectedRows.has(row)) : [...visibleRows];
-    const rows = sourceRows.map(row => Object.fromEntries(columns.map(column => [
-      column, !selected.size || selected.has(`${row}:${column}`) ? sheet.rows[row][column] ?? null : null
-    ])));
+    const rows = sourceRows.map(row => {
+      const result = {};
+      const allSelected = !selected.size || rowCounts.get(row) === columns.length;
+      const source = sheet.rows[row];
+      for (const column of columns) {
+        const value = allSelected || selected.has(`${row}:${column}`) ? source[column] ?? null : null;
+        if (column === "__proto__") Object.defineProperty(result, column, {value, enumerable: true, writable: true, configurable: true});
+        else result[column] = value;
+      }
+      return result;
+    });
     const meta = Object.fromEntries(columns.filter(column => Object.hasOwn(sheet.meta, column)).map(column => [column, sheet.meta[column]]));
     return {columns, rows, meta, sourceRows};
   }

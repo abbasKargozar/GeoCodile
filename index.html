@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <link rel="stylesheet" href="./Style/stylish.css">
-    <link rel="stylesheet" href="./Style/main.css?v=log-sidebar1">
+    <link rel="stylesheet" href="./Style/main.css?v=iron-method-help1">
 
     <script src="./Script/ThemeManager.js"></script>
     <script src="./Script/MenuController.js" defer></script>
@@ -10,14 +10,15 @@
     <script src="./Script/manager.js" defer></script>
     <script src="./Script/header.js" defer></script>
     <script src="./Script/animator.js" defer></script>
-    <script src="./Script/SheetEdits.js?v=sheet-controls2" defer></script>
+    <script src="./Script/SheetEdits.js?v=selection-speed1" defer></script>
     <script src="./Script/GridSelection.js?v=delete-selection1" defer></script>
     <script src="./Script/ImportTables.js" defer></script>
+    <script src="./Script/IronSpeciation.js?v=method-help1" defer></script>
     <script src="./Script/SymbolLibrary.js?v=roman-serif1" defer></script>
-    <script src="./Script/HarkerPreview.js?v=calculation-report1" defer></script>
-    <script src="./Script/HarkerPlot.js?v=calculation-report1" defer></script>
+    <script src="./Script/HarkerPreview.js?v=index-preview1" defer></script>
+    <script src="./Script/HarkerPlot.js?v=index-preview1" defer></script>
     <script src="./Script/PlotEditor.js?v=plot-editor2" defer></script>
-    <script src="./Script/AppCore.js?v=log-sidebar1" defer></script>
+    <script src="./Script/AppCore.js?v=selection-speed1" defer></script>
 
 
 
@@ -370,13 +371,13 @@
 
                     <!-- Sub-module 5.1: Direct Major Oxide X-Axes -->
                     <li class="submenu-item has-submenu">
-                        <span class="submenu-title" data-i18n="menu.harker.major.title">Major Oxide X-Axis (Harker &amp; Fenner Suites)</span>
+                        <span class="submenu-title">Major Oxide Variation Diagrams</span>
                         <ul class="submenu-level-2">
-                            <li data-action="harker:xaxis-sio2" data-i18n="menu.harker.major.sio2">SiO2 (wt.%) - Classic Harker Variation Diagrams (Multi-Panel &amp; Single)</li>
-                            <li data-action="harker:xaxis-mgo" data-i18n="menu.harker.major.mgo">MgO (wt.%) - Classic Fenner Mafic/Basaltic Variation Diagrams</li>
-                            <li data-action="harker:xaxis-al2o3" data-i18n="menu.harker.major.al2o3">Al2O3 (wt.%) - Detrital &amp; Weathering Variation Diagrams (Sedimentary Harker)</li>
-                            <li data-action="harker:xaxis-tio2" data-i18n="menu.harker.major.tio2">TiO2 (wt.%) - Immobile Oxide Variation Diagrams</li>
-                            <li data-action="harker:xaxis-caO" data-i18n="menu.harker.major.cao">CaO (wt.%) - Carbonate &amp; Plagioclase Fractionation Diagrams</li>
+                            <li data-action="harker:xaxis-sio2">SiO2 (wt.%) - Harker Variation Diagrams</li>
+                            <li data-action="harker:xaxis-mgo">MgO (wt.%) | Basalt Oxide Variation | Nigussie et al. (2023)</li>
+                            <li data-action="harker:xaxis-al2o3">Al2O3 (wt.%) | Xenolith Oxide Variation | Al-Mishwat &amp; Dawod (2021)</li>
+                            <li data-action="harker:xaxis-tio2">TiO2 (wt.%) | MORB Glass Oxide Variation | Moberly et al. (2006)</li>
+                            <li data-action="harker:xaxis-caO">CaO (wt.%) | Melt and Lava Oxide Variation | Pierru et al. (2022)</li>
                         </ul>
                     </li>
 
@@ -384,14 +385,15 @@
                     <li class="submenu-item has-submenu">
                         <span class="submenu-title" data-i18n="menu.harker.indices.title">Differentiation &amp; Fractionation Indices (X-Axis)</span>
                         <ul class="submenu-level-2">
-                            <li data-action="harker:xaxis-mg-number" data-i18n="menu.harker.idx.mgnum">Mg# [100 * Molar Mg / (Mg + Fe2+)] - Mantle &amp; Mafic Fractionation Index</li>
-                            <li data-action="harker:xaxis-feo-mgo" data-i18n="menu.harker.idx.feomgo">FeO* / MgO - Miyashiro Tholeiitic Differentiation Index</li>
-                            <li data-action="harker:xaxis-fe-number" data-i18n="menu.harker.idx.fenum">Fe* [FeO* / (FeO* + MgO)] - Frost Ferroan Index</li>
-                            <li data-action="harker:xaxis-thornton-tuttle-di" data-i18n="menu.harker.idx.di">DI - Differentiation Index: Normative Qz+Or+Ab+Ne+Lc+Kp (Thornton &amp; Tuttle 1960)</li>
-                            <li data-action="harker:xaxis-kuno-si" data-i18n="menu.harker.idx.si">SI - Solidification Index: 100*MgO / (MgO+FeO*+Na2O+K2O) (Kuno 1959)</li>
-                            <li data-action="harker:xaxis-larsen-index" data-i18n="menu.harker.idx.larsen">Larsen Index: (1/3)*SiO2 + K2O - (FeO* + MgO + CaO) (Larsen 1938)</li>
-                            <li data-action="harker:xaxis-nockolds-allen" data-i18n="menu.harker.idx.nockolds">Felsic Index &amp; Mafic Index (Nockolds &amp; Allen 1953 / Simpson 1954)</li>
-                            <li data-action="harker:xaxis-cia" data-i18n="menu.harker.idx.cia">CIA - Chemical Index of Alteration as Weathering X-Axis (Nesbitt &amp; Young 1982)</li>
+                            <li data-action="harker:xaxis-mg-number" data-i18n="menu.harker.idx.mgnum">Mg# (ferrous FeO) | Molar Mg–Fe Ratio | Rollinson &amp; Pease (2021)</li>
+                            <li data-action="harker:xaxis-feo-mgo" data-i18n="menu.harker.idx.feomgo">FeO(total) / MgO | Differentiation Ratio | Miyashiro (1974)</li>
+                            <li data-action="harker:xaxis-fe-number" data-i18n="menu.harker.idx.fenum">Fe* | Granitic Rock Classification | Frost et al. (2001)</li>
+                            <li data-action="harker:xaxis-thornton-tuttle-di" data-i18n="menu.harker.idx.di">DI | Differentiation Index (precomputed normative minerals required) | Thornton &amp; Tuttle (1960)</li>
+                            <li data-action="harker:xaxis-kuno-si" data-i18n="menu.harker.idx.si">SI | Solidification Index | Kuno (1959)</li>
+                            <li data-action="harker:xaxis-larsen-index" data-i18n="menu.harker.idx.larsen">Larsen Index | Normalized Oxide Variation | Larsen (1938)</li>
+                            <li data-action="harker:xaxis-simpson-felsic">Felsic Index | Differentiation Trends | Simpson (1954)</li>
+                            <li data-action="harker:xaxis-simpson-mafic">Mafic Index | Differentiation Trends | Simpson (1954)</li>
+                            <li data-action="harker:xaxis-cia" data-i18n="menu.harker.idx.cia">CIA | Chemical Alteration (estimated CaO*) | Nesbitt &amp; Young (1982); McLennan (1993)</li>
                         </ul>
                     </li>
 
@@ -844,6 +846,7 @@
         <div class="btn-group">
           <button id="btn-sidebar-validate" data-action="sheet:validate">Validate Data</button>
           <button id="btn-sidebar-edit" data-action="sheet:edit" class="btn-primary">Edit Data</button>
+          <button id="btn-sidebar-iron" data-action="sheet:estimate-iron">Estimate FeO and Fe2O3</button>
           <button id="btn-sidebar-symbol" data-action="sheet:add-symbol">Add Symbol Column</button>
           <button id="btn-sidebar-color" data-action="sheet:add-color">Add Color Column</button>
           <button id="btn-sidebar-legend" data-action="sheet:add-legend">Add Legend Column</button>
@@ -877,6 +880,9 @@
         <label for="harker-y">Y axes (Ctrl/Cmd-click for multiple)</label>
         <select id="harker-y" multiple size="9"></select>
         <p class="options-note">Uses visible rows in the confirmed sheet. Units are assumed wt.% unless specified.</p>
+        <p id="harker-reference" class="options-note" aria-live="polite"></p>
+        <p class="options-note">These references illustrate selected axis combinations, not a classification or validation of this dataset. Trends alone do not establish a geological process.</p>
+        <p class="options-note">Normalization rescales the selected oxide totals; it does not measure volatiles or convert iron oxidation states. Confirm that the available oxides and iron reporting are appropriate for your study.</p>
         </div></details>
         <details class="harker-section" id="harker-section-style">
         <summary>Text, Lines &amp; Symbols</summary>
@@ -1406,6 +1412,32 @@
         <div class="data-input-dialog-actions">
             <button type="button" name="cancel" class="btn-subtab-action">Cancel</button>
             <button type="submit" class="btn-subtab-action btn-primary">Create Table</button>
+        </div>
+    </form>
+</dialog>
+<dialog id="iron-estimate-dialog" aria-labelledby="iron-estimate-title">
+    <form>
+        <h2 id="iron-estimate-title">Estimate iron oxides</h2>
+        <p>Iron speciation cannot be determined from total iron alone. These values are estimates based on a selected assumption, not measured FeO or Fe2O3.</p>
+        <p>Choose a column only if it represents total iron, even if its header says FeO or Fe2O3. A separately measured FeO or Fe2O3 value is not total iron. If the selected column has one of those names, its values will be preserved under a new name shown in the preview.</p>
+        <label>Total iron column <select name="total" required></select></label>
+        <label>Reported total iron basis <select name="basis" required><option value="">Choose the basis</option><option value="FeOT">Total iron as FeO (FeOT)</option><option value="Fe2O3T">Total iron as Fe2O3 (Fe2O3T)</option></select></label>
+        <label>Method <select name="method" aria-describedby="iron-estimate-method-help" required><option value="">Choose a method</option><option value="volcanic">Le Maitre (1976): volcanic</option><option value="plutonic">Le Maitre (1976): plutonic</option><option value="ratio">Specified Fe2O3 / FeO weight ratio</option></select></label>
+        <p id="iron-estimate-method-help" role="status" aria-live="polite" hidden></p>
+        <div id="iron-estimate-oxides">
+            <label>SiO2 column <select name="silica"></select></label>
+            <label>Na2O column <select name="sodium"></select></label>
+            <label>K2O column <select name="potassium"></select></label>
+        </div>
+        <label id="iron-estimate-ratio" hidden>Fe2O3 / FeO weight ratio <input name="ratio" type="number" min="0" step="any"></label>
+        <p>Inputs are interpreted as wt.%. All rows in the active sheet are included. Other existing FeO or Fe2O3 columns are never overwritten. The new columns are estimates; their method and inputs are recorded in the calculation log.</p>
+        <p>Because total and split iron are both retained, FeO*/MgO, Fe*, and anhydrous normalization will report an ambiguous iron representation. For those operations, use a separate table containing only one representation of iron.</p>
+        <p id="iron-estimate-status" role="status" aria-live="polite">Choose inputs and preview the calculation before applying it.</p>
+        <pre id="iron-estimate-preview"></pre>
+        <div class="data-input-dialog-actions">
+            <button type="button" name="cancel" class="btn-subtab-action">Cancel</button>
+            <button type="button" name="preview" class="btn-subtab-action">Preview</button>
+            <button type="submit" name="apply" class="btn-subtab-action btn-primary" disabled>Add estimated columns</button>
         </div>
     </form>
 </dialog>

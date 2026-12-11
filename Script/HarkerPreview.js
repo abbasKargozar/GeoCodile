@@ -100,7 +100,7 @@
     context.stroke();
   }
 
-  function render(payload) {
+  function render(payload, preparedIndex = null) {
     if (!["raw", "anhydrous"].includes(payload.basis)) return null;
     const {rows, x, ys, settings} = payload;
     let components = [], missing = [], incompleteCount = 0;
@@ -129,7 +129,7 @@
     const symbolSize = setting(settings.symbol_size, 60, 2, 400, "symbol_size");
     const symbolColumn = payload.columns.find(column => column.toLowerCase() === "symbol");
     const colorColumn = payload.columns.find(column => /^(color|colour)$/i.test(column.trim()));
-    const samples = rows.map(row => {
+    const samples = rows.map((row, index) => {
       let values = null;
       if (payload.basis === "anhydrous") {
         const parts = components.map(column => number(row[column]));
@@ -139,7 +139,7 @@
         const valid = sum > 0 && (complete || payload.allow_incomplete_rows);
         values = Object.fromEntries(components.map((column, index) => [column, valid ? parts[index] / sum * 100 : NaN]));
       }
-      return {row, normalized: values, x: values ? values[x] : number(row[x]), values: ys.map(column => values ? values[column] : number(row[column])),
+      return {row, normalized: values, x: preparedIndex ? preparedIndex.values[index] : values ? values[x] : number(row[x]), values: ys.map(column => values ? values[column] : number(row[column])),
         marker: markerFor(symbolColumn ? row[symbolColumn] : 19), color: colorFor(colorColumn ? row[colorColumn] : null)};
     });
     const fallbacks = new Set();
@@ -213,7 +213,7 @@
       context.textBaseline = "middle"; context.textAlign = "right"; setFont(tickSize);
       for (const tick of yTicks) context.fillText(tickText(tick), left - 7, py(tick));
       context.textAlign = "center"; context.textBaseline = "middle"; setFont(xLabelSize);
-      context.fillText(settings.x_label || `${x} (wt.%)`, left + plotWidth / 2, top + plotHeight + 13 + xTickHeight + xLabelHeight / 2);
+      context.fillText(settings.x_label || (preparedIndex ? x : `${x} (wt.%)`), left + plotWidth / 2, top + plotHeight + 13 + xTickHeight + xLabelHeight / 2);
       context.save(); context.translate(left - 15 - yTickWidth - labelHeight / 2, top + plotHeight / 2); context.rotate(-Math.PI / 2); setFont(labelSize);
       context.fillText(options.label || `${column} (wt.%)`, 0, 0); context.restore();
       context.save(); context.beginPath(); context.rect(left, top, plotWidth, plotHeight); context.clip(); context.globalAlpha = 0.85;
@@ -262,7 +262,7 @@
       legendBounds = [left / width, top / height, legendWidth / width, boxHeight / height];
     }
     const auditColumns = payload.basis === "anhydrous" ? components : [x, ...ys];
-    const audit = !payload.include_audit ? null : {
+    const audit = preparedIndex ? (payload.include_audit ? preparedIndex.audit : null) : !payload.include_audit ? null : {
       engine: "GeoCodile browser preview", basis: payload.basis, unit: "wt.% (assumed when not specified)",
       x, y: ys, components, missing_components: missing,
       formula: payload.basis === "anhydrous" ? "normalized oxide = valid input oxide / sum of valid components × 100" : "Values are plotted as reported; no normalization is applied.",

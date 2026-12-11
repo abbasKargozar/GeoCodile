@@ -3,6 +3,34 @@
 
   const majorNames = ["SiO2", "TiO2", "Al2O3", "FeOT", "Fe2O3T", "FeO", "Fe2O3", "MnO", "MgO", "CaO", "Na2O", "K2O", "P2O5"];
   const axes = {"harker:xaxis-sio2": "SiO2", "harker:xaxis-mgo": "MgO", "harker:xaxis-al2o3": "Al2O3", "harker:xaxis-tio2": "TiO2", "harker:xaxis-caO": "CaO"};
+  const indices = {
+    "harker:xaxis-thornton-tuttle-di": {name: "di", label: "DI (provided normative minerals)", reference: "Thornton & Tuttle (1960), p. 665: sum of normative Qz, Or, Ab, Ne, Lc and Kp. Requires precomputed normative mineral wt.% columns; GeoCodile does not calculate CIPW norms."},
+    "harker:xaxis-cia": {name: "cia", label: "CIA (McLennan CaO* approximation)", reference: "Nesbitt & Young (1982), p. 715; McLennan (1993), p. 297: phosphate correction followed by min(CaO, Na2O) in moles; CaO* is estimated."},
+    "harker:xaxis-larsen-index": {name: "larsen", label: "Larsen Variation Index", reference: "Larsen (1938), pp. 505–507: combined Fe and Ca components normalized with major oxides to 100."},
+    "harker:xaxis-mg-number": {name: "mg_number", label: "Mg# (ferrous FeO)", reference: "Rollinson & Pease (2021), section 3.3.2.1, pp. 72–73 (molar Mg#; here measured FeO is used)."},
+    "harker:xaxis-feo-mgo": {name: "feo_mgo", label: "FeO(total) / MgO", reference: "Miyashiro (1974), Volcanic rock series in island arcs and active continental margins, p. 321."},
+    "harker:xaxis-fe-number": {name: "fe_star", label: "Fe*", reference: "Frost et al. (2001), A Geochemical Classification for Granitic Rocks, p. 2036 (Fe*)."},
+    "harker:xaxis-kuno-si": {name: "solidification", label: "Solidification Index", reference: "Kuno (1959), Origin of Cenozoic Petrographic Provinces, pp. 48–49."},
+    "harker:xaxis-simpson-felsic": {name: "simpson_felsic", label: "Simpson Felsic Index", reference: "Simpson (1954), On the Graphical Representation of Differentiation Trends, p. 238."},
+    "harker:xaxis-simpson-mafic": {name: "simpson_mafic", label: "Simpson Mafic Index", reference: "Simpson (1954), On the Graphical Representation of Differentiation Trends, p. 238."}
+  };
+  const referenceByAxis = {
+    SiO2: "Harker (1909), The Natural History of Igneous Rocks, p. 118; Al-Mishwat & Dawod (2021), Figure 5, DOI 10.4236/ijg.2021.128038 (oxide vs SiO2 examples).",
+    MgO: "Nigussie et al. (2023), Figure 5, DOI 10.2343/geochemj.GJ23009 (major oxides vs MgO in basalts).",
+    Al2O3: "Al-Mishwat & Dawod (2021), Figure 10b, DOI 10.4236/ijg.2021.128038 (CaO vs Al2O3 in xenoliths).",
+    TiO2: "Moberly et al. (2006), Figure F7, Proceedings ODP Scientific Results 203 (Al2O3, CaO, FeO and MgO vs TiO2 in basalt glass).",
+    CaO: "Pierru et al. (2022), supplementary Figure S-8D, Science Advances 8, eabo1036, DOI 10.1126/sciadv.abo1036 (Al2O3 vs CaO in experimental melts and mafic-ultramafic lavas)."
+  };
+  const generalReference = "Rollinson & Pease (2021), Using Geochemical Data, 2nd ed., section 3.3, pp. 67–73, DOI 10.1017/9781108777834 (general bivariate variation diagrams).";
+  function diagramReferences(column) {
+    const index = Object.values(indices).find(item => item.label === column);
+    if (index) return [index.reference];
+    return [generalReference, referenceByAxis[oxide(column)]].filter(Boolean);
+  }
+  function updateReference() {
+    const element = node("harker-reference");
+    if (element) element.textContent = `Examples and method: ${diagramReferences(node("harker-x").value).join(" ")}`;
+  }
   let getData = null;
   let imageData = null;
   let lastPayload = null;
@@ -17,12 +45,26 @@
   let pendingUpdate = null;
   let updateTimer = null;
   let updatePromise = Promise.resolve(true);
+  let cachedIndexPreview = null;
   const node = id => document.getElementById(id);
   async function drawPreview(payload) {
     if (fontFamilies && !fontFamilies.includes(payload.settings.font)) throw new Error("Font is not installed on the plotting system. Refresh the font list.");
     if (fontFamilies && payload.settings.legend_font && !fontFamilies.includes(payload.settings.legend_font)) throw new Error("Legend font is not installed on the plotting system. Refresh the font list.");
     if (fontFamilies && Object.values(payload.settings.legend_item_styles || {}).some(style => style.font && !fontFamilies.includes(style.font))) throw new Error("Legend item font is not installed on the plotting system. Refresh the font list.");
-    const preview = window.HarkerPreview?.render(payload);
+    let prepared = null;
+    if (payload.index && window.HarkerPreview) {
+      const request = {index: payload.index, columns: payload.columns, rows: payload.rows, x: payload.x, ys: payload.ys, basis: payload.basis};
+      const key = JSON.stringify(request);
+      if (cachedIndexPreview?.key === key) prepared = cachedIndexPreview.result;
+      else {
+        const response = await fetch("/api/plots/harker/index-preview", {method: "POST", headers: {"Content-Type": "application/json"}, body: key});
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || "Unable to calculate the index.");
+        prepared = result;
+        cachedIndexPreview = {key, result};
+      }
+    }
+    const preview = window.HarkerPreview?.render(payload, prepared);
     if (preview) return preview;
     const response = await fetch("/api/plots/harker", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
     const result = await response.json();
@@ -501,7 +543,7 @@
     for (const id of ["harker-x", "harker-y", "harker-legend-column"]) {
       const select = node(id);
       select.replaceChildren();
-      const values = id === "harker-legend-column" ? ["", ...plot.columns] : plot.columns.filter(column => oxide(column));
+      const values = id === "harker-legend-column" ? ["", ...plot.columns] : id === "harker-x" && plot.index ? [plot.index.label] : plot.columns.filter(column => oxide(column));
       for (const value of values) {
         const option = document.createElement("option");
         option.value = value;
@@ -517,6 +559,8 @@
       else if (value !== undefined) element.value = value;
     }
     for (const option of node("harker-y").options) option.disabled = option.value === node("harker-x").value;
+    node("harker-x").disabled = !!plot.index;
+    node("harker-basis").disabled = !!plot.index;
     node("harker-normalization-options").hidden = node("harker-basis").value !== "anhydrous";
     node("harker-legend-options").hidden = !node("harker-legend").checked;
     updateSampleColumns(plot);
@@ -564,6 +608,7 @@
     lastPayload = plot.payload;
     imageData = plot.image;
     restoreControls(plot);
+    updateReference();
     node("harker-status").textContent = plot.status;
     node("harker-render").disabled = false;
     node("harker-export").disabled = !lastPayload;
@@ -613,6 +658,15 @@
   function oxide(name) {
     const token = String(name).replace(/(?:\s|_|\(|\[)*(?:wt\.?\s*%|%|ppm|ppb|ug\/g|µg\/g|mg\/kg|g\/t)[\s)\]]*$/i, "").replace(/[\s_()[\]{}.-]+/g, "").toLowerCase();
     return majorNames.find(item => item.toLowerCase() === token) || null;
+  }
+
+  function plotIndexInput(name) {
+    const token = String(name).replace(/(?:\s|_|\(|\[)*(?:wt\.?\s*%|%|ppm|ppb|ug\/g|µg\/g|mg\/kg|g\/t)[\s)\]]*$/i, "").replace(/[\s_()[\]{}.-]+/g, "").toLowerCase();
+    return token === "bao" || token === "sro";
+  }
+
+  function normIndexInput(name) {
+    return /^\s*(?:qz|or|ab|ne|lc|kp)\s*(?:\(\s*(?:wt\.?\s*)?%\s*\)|(?:wt\.?\s*)?%)?\s*$/i.test(name);
   }
 
   function init() {
@@ -758,6 +812,7 @@
       scheduleUpdate("data");
     });
     node("harker-x").addEventListener("change", () => {
+      updateReference();
       for (const option of node("harker-y").options) {
         option.disabled = option.value === node("harker-x").value;
         if (option.disabled) option.selected = false;
@@ -844,18 +899,29 @@
       if (suggested) legendSelect.value = suggested;
     }
     const columns = data.columns.filter(column => oxide(column));
-    const matching = columns.filter(column => oxide(column) === axes[action]);
+    const index = indices[action] || null;
+    const matching = index ? [index.label] : columns.filter(column => oxide(column) === axes[action]);
+    if (index) {
+      const option = document.createElement("option");
+      option.value = index.label;
+      option.textContent = index.label;
+      xSelect.appendChild(option);
+    }
     for (const column of columns) {
       const xOption = document.createElement("option");
       xOption.value = column;
       xOption.textContent = column;
-      xSelect.appendChild(xOption);
+      if (!index) xSelect.appendChild(xOption);
       const yOption = document.createElement("option");
       yOption.value = column;
       yOption.textContent = column;
       ySelect.appendChild(yOption);
     }
     if (matching.length === 1) xSelect.value = matching[0];
+    xSelect.disabled = !!index;
+    node("harker-basis").disabled = !!index;
+    if (index) node("harker-basis").value = "raw";
+    updateReference();
     for (const option of ySelect.options) {
       option.disabled = option.value === xSelect.value;
       option.selected = !option.disabled;
@@ -863,7 +929,7 @@
     imageData = null;
     lastPayload = null;
     const plotId = nextPlotId++;
-    activePlot = {id: plotId, title: `${axes[action]} variation — ${data.name || "Dataset"} (${plotId})`, sourceName: data.name || "Dataset",
+    activePlot = {id: plotId, index, title: `${index?.label || axes[action]} variation — ${data.name || "Dataset"} (${plotId})`, sourceName: data.name || "Dataset",
       columns: [...data.columns], getData: dataProvider, reportError: onError, reportCalculation: onCalculation, source, image: null, payload: null, status: ""};
     updateSampleColumns(activePlot);
     updateYSettings();
@@ -894,7 +960,7 @@
     const source = activePlot;
     const plotId = nextPlotId++;
     const plot = {id: plotId, title: `${node("harker-x").value} variation — ${source.sourceName} (${plotId})`, sourceName: source.sourceName,
-      columns: [...source.columns], getData: source.getData, reportError: source.reportError, reportCalculation: source.reportCalculation, source: source.source,
+      columns: [...source.columns], index: source.index, getData: source.getData, reportError: source.reportError, reportCalculation: source.reportCalculation, source: source.source,
       controls: {...source.controls, "harker-y": [...source.controls["harker-y"]]},
       ySettings: JSON.parse(JSON.stringify(source.ySettings || {})), image: null, payload: null, status: "Choose settings and draw the diagram."};
     plots.push(plot);
@@ -914,13 +980,13 @@
     if (!data.rows.length) { showError("No visible samples match the current filter."); return; }
     const legendColumn = node("harker-legend").checked ? node("harker-legend-column").value : null;
     if (node("harker-legend").checked && !legendColumn) { showError("Choose a column for the legend."); return; }
-    const relevant = data.columns.filter(column => oxide(column) || /^(symbol|colou?r)$/i.test(column.trim()) || column === legendColumn);
+    const relevant = data.columns.filter(column => oxide(column) || (activePlot?.index?.name === "larsen" && plotIndexInput(column)) || (activePlot?.index?.name === "di" && normIndexInput(column)) || /^(symbol|colou?r)$/i.test(column.trim()) || column === legendColumn);
     const rows = data.rows.map(row => Object.fromEntries(relevant.map(column => [column, row[column]])));
     node("harker-render").disabled = true;
     const plot = activePlot;
     status.textContent = `Drawing ${ys.length} panel(s) for ${rows.length} visible samples…`;
     try {
-      const payload = {columns: relevant, rows, x, ys, basis: node("harker-basis").value,
+      const payload = {columns: relevant, rows, x, ys, index: plot.index?.name, basis: node("harker-basis").value,
         allow_partial_oxides: node("harker-partial").checked, allow_incomplete_rows: node("harker-incomplete").checked,
         settings: {font: node("harker-font").value, font_size: node("harker-font-size").value,
           axis_width: node("harker-axis-width").value, symbol_size: node("harker-symbol-size").value,
@@ -961,6 +1027,7 @@
       status.textContent = `${summary}.${components}${partial}${incomplete}${fallback}`;
       const idColumn = data.columns.find(column => /^(sample|sample[ _]?(id|no|name)|id)$/i.test(column.trim()));
       const audit = result.audit ? {...result.audit, dataset: data.name || "Dataset", created_at: new Date().toISOString(),
+        diagram_references: diagramReferences(x), reference_scope: "References illustrate variation diagrams or specific axis combinations; they do not validate this dataset, every selected Y axis, or the normalization choice.",
         total_sheet_rows: data.totalRows ?? rows.length, included_rows: rows.length, sample_id_column: idColumn || null,
         note: "Panel counts include valid values outside the visible axis limits. Rows excluded by the sheet filter are not included in this report.",
         axis_limits: {x: [payload.settings.x_min, payload.settings.x_max], y: payload.settings.y_axes}, diagnostics: result.diagnostics,
@@ -1043,7 +1110,7 @@
   function serialize(sourceIndex) {
     if (initialized) saveControls(activePlot);
     return {active: plots.indexOf(activePlot), items: plots.map(plot => ({
-      title: plot.title, sourceName: plot.sourceName, source: sourceIndex(plot.source), columns: plot.columns,
+      title: plot.title, sourceName: plot.sourceName, source: sourceIndex(plot.source), columns: plot.columns, index: plot.index,
       controls: plot.controls, image: plot.image, payload: plot.payload, status: plot.status,
       ySettings: plot.ySettings, legendBounds: plot.legendBounds, legendItems: plot.legendItems, editRegions: plot.editRegions, points: plot.points, selectedSamples: plot.selectedSamples, sampleLabelColumn: plot.sampleLabelColumn
     }))};
@@ -1060,7 +1127,7 @@
       if (item.image != null && (typeof item.image !== "string" || !/^data:image\/png;base64,[a-z0-9+/=]+$/i.test(item.image))) continue;
       const source = Number.isInteger(item.source) && item.source >= 0 ? sources[item.source] || null : null;
       const plot = {id: nextPlotId++, title: String(item.title || "Restored diagram"),
-        sourceName: String(item.sourceName || "Dataset"), source, columns: item.columns,
+        sourceName: String(item.sourceName || "Dataset"), source, columns: item.columns, index: Object.values(indices).find(index => index.name === item.index?.name) || null,
         controls: item.controls, image: item.image || null, ySettings: item.ySettings || item.payload?.settings?.y_axes || {}, legendBounds: item.legendBounds || null, legendItems: item.legendItems || [], editRegions: item.editRegions || [], points: item.points || [], selectedSamples: item.selectedSamples || [], sampleLabelColumn: item.sampleLabelColumn || "",
         payload: item.payload && typeof item.payload === "object" ? item.payload : null,
         status: String(item.status || "Restored diagram."), getData: providerFor(source), reportError: onError, reportCalculation: onCalculation};
@@ -1077,5 +1144,5 @@
     activatePlot(restored[Number.isInteger(saved.active) ? saved.active : 0] || restored[0]);
   }
 
-  window.HarkerPlot = {open, reset, exportPlot, flushPendingUpdates, serialize, restore, supports: action => Object.hasOwn(axes, action), oxide};
+  window.HarkerPlot = {open, reset, exportPlot, flushPendingUpdates, serialize, restore, supports: action => Object.hasOwn(axes, action) || Object.hasOwn(indices, action), oxide};
 })();

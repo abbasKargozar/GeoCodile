@@ -116,3 +116,10 @@ test("new tables retain filtered order, types, sparse selections and independent
   assert.notEqual(visible.rows[0], sheet.rows[2]);
   assert.deepEqual(selectionTable(sheet, new Set(["2:Fe:Mg"]), [2]).columns, ["Fe:Mg"]);
 });
+
+test("new tables preserve dense and partially selected rows", () => {
+  const sheet = samples();
+  const result = selectionTable(sheet, new Set(["0:ID", "0:Fe:Mg", "2:ID"]), [2, 0]);
+  assert.deepEqual(result.sourceRows, [2, 0]);
+  assert.deepEqual(result.rows, [{ID: "007", "Fe:Mg": null}, {ID: sheet.rows[0].ID, "Fe:Mg": 4.1}]);
+});

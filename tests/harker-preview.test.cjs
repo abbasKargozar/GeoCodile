@@ -17,6 +17,18 @@ function preview() {
   return {render: scope.HarkerPreview.render, labels, scales, canvas, textPositions, translations, markers};
 }
 
+test("index preview draws server values including negative values and preserves the audit", () => {
+  const {render, labels} = preview();
+  const audit = {samples: [{index_calculation: {value: -5}}]};
+  const result = render({columns: ["SiO2"], x: "Larsen Index", ys: ["SiO2"], basis: "raw",
+    rows: [{SiO2: 50}, {SiO2: 60}], include_audit: true, settings: {}}, {values: [-5, null], audit});
+  assert.equal(result.points.length, 1);
+  assert.equal(result.points[0][4], -5);
+  assert.equal(result.diagnostics[0].excluded, 1);
+  assert.equal(result.audit, audit);
+  assert.ok(labels.includes("Larsen Index"));
+});
+
 test("preview plots valid raw values with independent axes and legend", () => {
   const {render, labels, scales, canvas} = preview();
   const payload = {columns: ["SiO2", "MgO", "CaO", "Group", "Color", "Symbol"], x: "SiO2", ys: ["MgO", "CaO"], basis: "raw",
@@ -93,6 +105,32 @@ test("calculation audit uses preview values and identifies exclusions", () => {
   audit = render(payload).audit;
   assert.equal(audit.samples[1].panels.MgO.plotted, true);
   assert.equal(audit.samples[1].component_sum, 70);
+});
+
+test("published Kilauea analysis plots raw and rescaled oxide values", () => {
+  const {render} = preview();
+  const sample = {SiO2: 48.29, TiO2: 2.33, Al2O3: 11.48, Fe2O3: 1.59, FeO: 10.03,
+    MnO: 0.18, MgO: 13.58, CaO: 9.85, Na2O: 1.90, K2O: 0.44, P2O5: 0.23};
+  const payload = {columns: Object.keys(sample), rows: [sample], x: "SiO2", ys: ["MgO"], basis: "raw", include_audit: true, settings: {}};
+  let panel = render(payload).audit.samples[0].panels.MgO;
+  assert.equal(panel.x, 48.29);
+  assert.equal(panel.y, 13.58);
+  payload.basis = "anhydrous";
+  panel = render(payload).audit.samples[0].panels.MgO;
+  const total = Object.values(sample).reduce((sum, value) => sum + value, 0);
+  assert.ok(Math.abs(panel.x - 100 * 48.29 / total) < 1e-10);
+  assert.ok(Math.abs(panel.y - 100 * 13.58 / total) < 1e-10);
+});
+
+test("every major-oxide preset plots the selected x and y values", () => {
+  const {render} = preview();
+  const sample = {SiO2: 48.29, TiO2: 2.33, Al2O3: 11.48, MgO: 13.58, CaO: 9.85};
+  for (const x of Object.keys(sample)) {
+    const y = x === "SiO2" ? "MgO" : "SiO2";
+    const result = render({columns: Object.keys(sample), rows: [sample], x, ys: [y], basis: "raw", include_audit: true, settings: {}});
+    assert.equal(result.audit.samples[0].panels[y].x, sample[x]);
+    assert.equal(result.audit.samples[0].panels[y].y, sample[y]);
+  }
 });
 
 test("narrow legends use more rows and preserve every entry", () => {

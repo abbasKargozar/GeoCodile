@@ -257,6 +257,18 @@ async def harker_plot(payload: Dict[str, Any] = Body(...)):
         raise HTTPException(status_code=503, detail="Harker dependencies are missing. Install requirements.txt.") from exc
 
 
+@app.post("/api/plots/harker/index-preview")
+async def harker_index_preview(payload: Dict[str, Any] = Body(...)):
+    try:
+        from modules.Harker import prepare_index_preview
+        result = await run_in_threadpool(prepare_index_preview, payload)
+        return Response(content=to_safe_json(result), media_type="application/json")
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except ImportError as exc:
+        raise HTTPException(status_code=503, detail="Harker dependencies are missing. Install requirements.txt.") from exc
+
+
 
 @app.post("/api/nest/snapshot")
 async def api_save_snapshot(payload: Dict[str, Any] = Body(...)):
