@@ -379,6 +379,36 @@
     changeGridStructure({columns: [...APP_STATE.columns, name], meta: {...APP_STATE.meta, [name]: "<chr>"}, rows}, `add ${name} column`);
   }
 
+  function renameGridColumn(previous, name) {
+    if (APP_STATE.committed) return;
+    const next = name.trim();
+    if (previous === next) return;
+    const entry = SheetEdits.renameColumn(APP_STATE, previous, next);
+    if (!entry) {
+      window.alert(next ? "A column with this name already exists." : "Column name cannot be empty.");
+      return;
+    }
+    const dimensions = gridDimensions.get(DATASETS[activeDatasetIndex]);
+    const width = dimensions?.columns.get(previous);
+    const apply = entry.apply;
+    entry.apply = forward => {
+      const sourceRows = APP_STATE.rows;
+      apply(forward);
+      APP_STATE.rows.forEach((row, index) => {
+        const height = dimensions?.rows.get(sourceRows[index]);
+        if (height !== undefined) dimensions.rows.set(row, height);
+      });
+      if (width !== undefined) {
+        dimensions.columns.delete(forward ? previous : next);
+        dimensions.columns.set(forward ? next : previous, width);
+      }
+      const from = forward ? previous : next;
+      const to = forward ? next : previous;
+      advancedFilters = advancedFilters.map(rule => rule.column === from ? {...rule, column: to} : rule);
+    };
+    recordGridChange(entry);
+  }
+
   function resetGridSelection() {
     gridSelection.reset();
     gridDrag = null;
@@ -741,6 +771,36 @@
       titleDiv.textContent = colName;
       titleDiv.className = "grid-header-label";
       th.title = colName;
+
+      if (!APP_STATE.committed) {
+        titleDiv.title = "Double-click to edit column name";
+        titleDiv.addEventListener("dblclick", event => {
+          event.stopPropagation();
+          titleDiv.contentEditable = "true";
+          titleDiv.focus();
+          const range = document.createRange();
+          range.selectNodeContents(titleDiv);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+        });
+        titleDiv.addEventListener("keydown", event => {
+          if (!titleDiv.isContentEditable || event.isComposing) return;
+          if (event.key === "Escape" || event.key === "Enter") {
+            event.preventDefault();
+            event.stopPropagation();
+            if (event.key === "Escape") titleDiv.textContent = colName;
+            titleDiv.blur();
+          }
+        });
+        titleDiv.addEventListener("blur", () => {
+          if (!titleDiv.isContentEditable) return;
+          titleDiv.removeAttribute("contenteditable");
+          const name = titleDiv.textContent;
+          titleDiv.textContent = colName;
+          renameGridColumn(colName, name);
+        });
+      }
 
       th.dataset.columnName = colName;
       th.append(titleDiv);

@@ -49,6 +49,17 @@
     } };
   }
 
+  function renameColumn(sheet, previous, next) {
+    if (!next || previous === next || !sheet.columns.includes(previous) ||
+        sheet.columns.some(column => column !== previous && column.toLowerCase() === next.toLowerCase())) return null;
+    const renameKey = object => Object.fromEntries(Object.entries(object).map(([key, value]) => [key === previous ? next : key, value]));
+    return structureEdit(sheet, {
+      columns: sheet.columns.map(column => column === previous ? next : column),
+      rows: sheet.rows.map(renameKey),
+      meta: renameKey(sheet.meta)
+    }, `rename ${previous} to ${next}`);
+  }
+
   function dimensionEdit(dimensions, key, previous, next, label) {
     if (Object.is(previous, next)) return null;
     return {label, viewOnly: true, apply(forward) {
@@ -163,5 +174,5 @@
     return {columns, rows, meta, sourceRows};
   }
 
-  window.SheetEdits = { History, position, cellEdit, structureEdit, dimensionEdit, reorder, dragScrollSpeed, parseValue, toTSV, pasteValues, selectionTable };
+  window.SheetEdits = { History, position, cellEdit, structureEdit, renameColumn, dimensionEdit, reorder, dragScrollSpeed, parseValue, toTSV, pasteValues, selectionTable };
 })();

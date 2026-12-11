@@ -4,6 +4,21 @@ global.window = {};
 require("../Script/SheetEdits.js");
 const { History, position, cellEdit, structureEdit, dimensionEdit, toTSV, pasteValues, selectionTable } = window.SheetEdits;
 
+test("renaming a column preserves values and metadata through undo and redo", () => {
+  const sheet = {columns: ["sample", "SiO2"], rows: [{sample: "A", SiO2: 42}], meta: {sample: "<chr>", SiO2: "<dbl>"}};
+  const history = new History();
+  assert.equal(window.SheetEdits.renameColumn(sheet, "SiO2", "SAMPLE"), null);
+  assert.equal(window.SheetEdits.renameColumn(sheet, "SiO2", ""), null);
+  history.record(window.SheetEdits.renameColumn(sheet, "SiO2", "silica"));
+  assert.equal(sheet.rows[0].silica, 42);
+  assert.equal(sheet.meta.silica, "<dbl>");
+  assert.equal(sheet.columns[1], "silica");
+  history.replay("undo");
+  assert.equal(sheet.rows[0].SiO2, 42);
+  history.replay("redo");
+  assert.equal(sheet.rows[0].silica, 42);
+});
+
 test("column dragging scrolls toward the nearby edge only", () => {
   const speed = window.SheetEdits.dragScrollSpeed;
   assert.ok(speed(101, 100, 500) < speed(150, 100, 500));
