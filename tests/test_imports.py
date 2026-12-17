@@ -9,7 +9,7 @@ from fastapi import UploadFile
 from openpyxl import Workbook
 
 from main import confirm_data_payload, import_data_file, validate_data_payload
-from modules.Data_Reader import handle_pdf_data, merge_multipage_pdf_tables, validate_dataframe_payload
+from modules.Data_Reader import handle_pdf_data, merge_multipage_pdf_tables, parse_single_cell_value, validate_dataframe_payload
 
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -21,6 +21,10 @@ async def upload(name, contents):
 
 
 class FileImportTests(unittest.IsolatedAsyncioTestCase):
+    def test_standalone_detection_marker_is_preserved_and_flagged(self):
+        for value in ("<", "<=", "≤", "<=1e-2"):
+            self.assertEqual(parse_single_cell_value(value), (value, True))
+
     def test_validation_reports_empty_rows_columns_and_missing_values(self):
         payload = {"columns": ["Sample", "Fe", "Cu", "color"], "rows": [
             {"Sample": "001", "Fe": 0, "Cu": "NaN", "color": "#0000ff"},

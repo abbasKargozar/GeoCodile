@@ -34,6 +34,65 @@ function samples() {
   };
 }
 
+test("replacement keeps missing and censored values separate and can be undone", () => {
+  const sheet = {columns: ["Sample", "Fe", "Cu"], meta: {}, rows: [
+    {Sample: "A", Fe: "<0.02", Cu: "ND"},
+    {Sample: "B", Fe: null, Cu: "≤1e-2"},
+    {Sample: "C", Fe: ">0.1", Cu: "BDL"},
+    {Sample: "D", Fe: "NaN", Cu: "<LOD"},
+  ]};
+  const original = structuredClone(sheet.rows);
+  const result = window.SheetEdits.replacementPreview(sheet, ["Fe", "Cu"], {
+    censored: "half", missing: "value", missingValue: -99, limits: {Cu: 0.2}
+  });
+  assert.deepEqual(result.changes.map(([row, col, value]) => [row, col, value]), [
+    [0, "Fe", 0.01], [1, "Fe", -99], [3, "Fe", -99],
+    [0, "Cu", 0.1], [1, "Cu", 0.005], [2, "Cu", 0.1], [3, "Cu", 0.1]
+  ]);
+  const history = new History();
+  history.record(cellEdit(sheet, result.changes, "replacement"));
+  assert.equal(sheet.rows[2].Fe, ">0.1");
+  history.replay("undo");
+  assert.deepEqual(sheet.rows, original);
+  history.replay("redo");
+  assert.equal(sheet.rows[0].Fe, 0.01);
+});
+
+test("replacement skips unknown limits and does not replace new NA values twice", () => {
+  const sheet = {columns: ["Fe"], rows: [{Fe: "BDL"}, {Fe: "<0.01"}, {Fe: null}]};
+  const half = window.SheetEdits.replacementPreview(sheet, ["Fe"], {censored: "half", missing: "keep", limits: {}});
+  assert.equal(half.unresolved.length, 1);
+  assert.equal(half.changes[0][2], 0.005);
+  const missing = window.SheetEdits.replacementPreview(sheet, ["Fe"], {censored: "missing", missing: "value", missingValue: 7, limits: {}});
+  assert.deepEqual(missing.changes.map(change => change[2]), [null, null, 7]);
+});
+
+test("standalone detection markers need a limit, while >= remains unchanged", () => {
+  const sheet = {columns: ["BaO"], rows: [{BaO: "<"}, {BaO: "≤"}, {BaO: "<=1e-2"}, {BaO: ">=0.1"}]};
+  const withoutLimit = window.SheetEdits.replacementPreview(sheet, ["BaO"], {censored: "half", missing: "keep", limits: {}});
+  assert.equal(withoutLimit.unresolved.length, 2);
+  assert.deepEqual(withoutLimit.changes.map(change => change[2]), [0.005]);
+  const withLimit = window.SheetEdits.replacementPreview(sheet, ["BaO"], {censored: "half", missing: "keep", limits: {BaO: 0.02}});
+  assert.deepEqual(withLimit.changes.map(change => change[2]), [0.01, 0.01, 0.005]);
+});
+
+test("mean and median use original numeric values independently in each column", () => {
+  const sheet = {columns: ["Fe", "Cu", "Zn"], rows: [
+    {Fe: 1, Cu: 10, Zn: "<"}, {Fe: 3, Cu: "20", Zn: null},
+    {Fe: "<0.1", Cu: "BDL", Zn: "NA"}, {Fe: null, Cu: null, Zn: "<0.1"},
+    {Fe: 8, Cu: 100, Zn: "ND"}, {Fe: 12, Cu: 200, Zn: null}
+  ]};
+  const result = window.SheetEdits.replacementPreview(sheet, sheet.columns,
+    {censored: "median", missing: "mean", limits: {}});
+  assert.deepEqual(result.changes.map(([row, column, next]) => [row, column, next]), [
+    [2, "Fe", 5.5], [3, "Fe", 6], [2, "Cu", 60], [3, "Cu", 82.5]
+  ]);
+  assert.equal(result.statistics.Fe.count, 4);
+  assert.equal(result.statistics.Cu.median, 60);
+  assert.equal(result.noNumericValues.length, 6);
+  assert.equal(result.unresolved.length, 0);
+});
+
 test("cut and paste a filtered rectangle with original types and embedded punctuation", () => {
   const sheet = samples(), history = new History();
   const visible = [0, 2];

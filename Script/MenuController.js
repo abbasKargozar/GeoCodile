@@ -53,6 +53,22 @@
         } else {
             item.classList.add(OPEN_CLASS);
             setExpanded(item, true);
+            const popup = direct(item, item.classList.contains('menu-item') ? '.submenu' : '.submenu-level-2');
+            if (popup) {
+                popup.style.position = 'fixed';
+                const anchor = item.getBoundingClientRect();
+                const rect = popup.getBoundingClientRect();
+                const nested = item.classList.contains('submenu-item');
+                let left = nested ? anchor.right - 2 : anchor.left;
+                if (left + rect.width > window.innerWidth - 8) {
+                    left = nested ? anchor.left - rect.width + 2 : anchor.right - rect.width;
+                }
+                left = Math.max(8, Math.min(left, window.innerWidth - rect.width - 8));
+                const top = nested ? anchor.top - 5 : anchor.bottom + 2;
+                popup.style.left = `${left}px`;
+                popup.style.right = 'auto';
+                popup.style.top = `${Math.max(8, Math.min(top, window.innerHeight - rect.height - 8))}px`;
+            }
         }
     }
 
@@ -87,10 +103,6 @@
                 if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault();
                     toggleItem(item);
-                } else if (event.key === 'Escape') {
-                    event.preventDefault();
-                    closeAll(root);
-                    title.focus();
                 }
             });
         });
@@ -130,7 +142,19 @@
         });
 
         document.addEventListener('keydown', event => {
-            if (event.key === 'Escape') closeAll(root);
+            if (event.key !== 'Escape') return;
+            const focused = document.activeElement;
+            const item = focused && root.contains(focused)
+                ? focused.closest('.submenu-item.is-open, .menu-item.is-open')
+                : null;
+            if (!item) {
+                closeAll(root);
+                return;
+            }
+            event.preventDefault();
+            closeItem(item);
+            const title = direct(item, item.classList.contains('menu-item') ? '.menu-title' : '.submenu-title');
+            if (title) title.focus();
         });
     }
 

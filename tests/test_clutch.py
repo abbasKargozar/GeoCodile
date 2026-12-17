@@ -34,6 +34,16 @@ class ClutchTests(unittest.TestCase):
         self.assertEqual(restored["columns"], ["SiO2"])
         self.assertEqual(restored["data"], [{"SiO2": 50}])
 
+    def test_versioned_plot_envelope_is_preserved_as_opaque_project_data(self):
+        plots = {"version": 1, "active": "spider-1", "items": [
+            {"id": "spider-1", "family": "spider", "action": "spider:ree-boynton-1984",
+             "title": "REE", "source": {"dataset": 0, "name": "Rocks"},
+             "state": {"version": 1, "data": {"unit": "ppm"}}, "view": {"zoom": 1}}
+        ]}
+        payload = build_clutch_payload({"plots": plots, "datasets": [{"datasetName": "Rocks", "columns": [], "rows": []}]})
+        parsed = parse_clutch_bytes(json.dumps(payload).encode("utf-8"))
+        self.assertEqual(parsed["plots"], plots)
+
 
 if __name__ == "__main__":
     unittest.main()

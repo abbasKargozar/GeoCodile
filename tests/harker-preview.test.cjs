@@ -13,9 +13,26 @@ function preview() {
   const document = {createElement: () => canvas};
   const scope = vm.createContext({document});
   scope.window = scope;
+  vm.runInContext(fs.readFileSync("Script/ChemicalIdentity.js", "utf8"), scope);
+  vm.runInContext(fs.readFileSync("Script/HarkerData.js", "utf8"), scope);
   vm.runInContext(fs.readFileSync("Script/HarkerPreview.js", "utf8"), scope);
   return {render: scope.HarkerPreview.render, labels, scales, canvas, textPositions, translations, markers};
 }
+
+test("trace preview keeps ppm and oxide units and excludes invalid values", () => {
+  const {render, labels} = preview();
+  const payload = {trace: true, columns: ["Zr (ppm)", "Yb", "MgO"], x: "Zr (ppm)", ys: ["Yb", "MgO"], basis: "raw",
+    rows: [{"Zr (ppm)": 100, Yb: 2, MgO: 5}, {"Zr (ppm)": 120, Yb: "<1", MgO: 6}], include_audit: true, settings: {}};
+  const result = render(payload);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.diagnostics)), [{column: "Yb", plotted: 1, excluded: 1}, {column: "MgO", plotted: 2, excluded: 0}]);
+  assert.ok(labels.includes("Zr (ppm)"));
+  assert.ok(labels.includes("Yb (ppm)"));
+  assert.ok(labels.includes("MgO (wt.%)"));
+  assert.equal(result.audit.unit.Yb, "ppm");
+  assert.equal(result.audit.samples[1].panels.Yb.plotted, false);
+  payload.columns[0] = payload.x = "Zr (ppb)";
+  assert.throws(() => render(payload), /must be in ppm/);
+});
 
 test("index preview draws server values including negative values and preserves the audit", () => {
   const {render, labels} = preview();
@@ -69,7 +86,7 @@ test("preview exposes separate editing regions for each axis and the title", () 
     rows: [{SiO2: 50, MgO: 5, CaO: 8}], settings: {}});
   const regions = JSON.parse(JSON.stringify(result.edit_regions));
   assert.deepEqual(regions.map(region => [region.section, region.column || null]),
-    [["title", null], ["y-axes", "MgO"], ["x-axis", null], ["y-axes", "CaO"], ["x-axis", null]]);
+    [["title", null], ["y-axes", "MgO"], ["x-axis", null], ["panel", "MgO"], ["y-axes", "CaO"], ["x-axis", null], ["panel", "CaO"]]);
   for (const region of regions) assert.ok(region.bounds.every(Number.isFinite));
 });
 

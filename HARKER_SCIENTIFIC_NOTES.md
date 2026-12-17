@@ -27,4 +27,19 @@ The optional anhydrous mode rescales the selected major-oxide components to 100 
 
 The browser preview and server use separate implementations. Tests use the first published analysis in Rollinson and Pease Table 3.6 to check raw values and the stated scaling arithmetic; that table is a test dataset, not an independent published normalized result. Numerical tests do not by themselves validate a geological interpretation.
 
-The additional differentiation-index and trace-element menu entries are not implemented by the Harker plotting engine. They need their own source review, formula and unit definitions, iron assumptions where applicable, and reference-data tests before being presented as supported calculations.
+The differentiation indices have a separate source review in `DIFFERENTIATION_SCIENTIFIC_NOTES.md`.
+
+## Trace-element variation diagrams
+
+The default Y axes follow the inspected figures, intersected with available input columns:
+
+- Zr: SiO2, TiO2, Al2O3, MgO, CaO, Na2O, K2O, Sc, Y, Nb; Melluso et al. (2001), Figure 4; Madagascar tholeiitic and transitional lavas and rhyodacites.
+- Th: Ba, Nb, Rb, Y, Sr, La, Zr, V; Ekici (2016), Figure 6, DOI 10.1080/09853111.2015.1121796; Kepez basalt, andesite and dacite.
+- Nb: Ba, Rb, Zr, Th, La, Sm, Gd, Yb; Hastie et al. (2016), Figure 2; Curaçao basaltic lavas and picrites.
+- Y: Cr; Vannay and Spring (1993), Figure 4, DOI 10.1144/GSL.SP.1993.074.01.17; Tethyan Himalayan continental basalts and microgabbro.
+- Cr: Ce; Girum et al. (2023), Figure 9a; Kesem alkali and Megezez transitional basalts.
+- Ni: Cr; Strong and Jamieson, DSDP Leg 37, Figure 5; oceanic basalts.
+
+Smithies et al. (2004), Figure 5, plots Yb against La, not La against Yb: the earlier reference was reversed, and the unsupported Yb X-axis menu has been withdrawn. Users may choose other Y columns for exploratory plots; these are not claimed to reproduce the referenced figures. Rock descriptions identify the published samples, not a restriction or a classification of the user's samples. Reference fields, trend lines and original scales are not reproduced.
+
+Trace diagrams plot reported concentrations without normalization or automatic unit conversion. Element columns must be ppm or equivalent mass units (µg/g, ug/g, mg/kg, g/t); unlabeled element columns are assumed ppm. Oxide columns must be wt.%, assumed if unlabeled. Missing, censored, negative, and nonfinite values are excluded per panel. A plotted trend does not uniquely establish fractionation, and element incompatibility and mobility depend on mineral assemblage, melt composition and alteration conditions. The trace mode uses the browser renderer for preview and the server renderer for export.

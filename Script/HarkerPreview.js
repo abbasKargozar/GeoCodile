@@ -4,13 +4,7 @@
   const shapes = ["square", "circle", "up", "plus", "cross", "diamond", "down", "square", "star", "diamond", "circle", "down", "square", "circle", "square", "square", "circle", "up", "diamond", "circle", "circle", "circle", "square", "diamond", "up", "down"];
   const custom = {"rectangle-open": "square", "rectangle-solid": "square", "pentagon-open": "pentagon", "pentagon-solid": "pentagon", "hexagon-open": "hexagon", "hexagon-solid": "hexagon", "star-open": "star", "star-solid": "star"};
   const approximated = new Set(["7", "8", "9", "10", "11", "12", "13", "14", "rectangle-open", "rectangle-solid"]);
-  const required = ["SiO2", "TiO2", "Al2O3", "MnO", "MgO", "CaO", "Na2O", "K2O", "P2O5"];
-  const iron = ["FeOT", "Fe2O3T", "FeO", "Fe2O3"];
-  const major = [...required, ...iron];
-  function oxide(column) {
-    const token = column.replace(/(?:\s|_|\(|\[)*(?:wt\.?\s*%|%|ppm|ppb|ug\/g|µg\/g|mg\/kg|g\/t)[\s)\]]*$/i, "").replace(/[\s_()[\]{}.-]+/g, "").toLowerCase();
-    return major.find(name => name.toLowerCase() === token);
-  }
+  const {number} = window.HarkerData;
 
   function colorFor(value) {
     const text = String(value ?? "").trim();
@@ -32,14 +26,6 @@
     const match = /^text:(upper|lower|number|roman):([A-Za-z0-9]{1,15})$/.exec(text);
     if (match) return {shape: "text", text: match[2], filled: true, fallback: false};
     return {shape: "circle", filled: true, fallback: !["19", "", "None"].includes(text)};
-  }
-
-  function number(value) {
-    if (value === null || value === undefined || (typeof value === "string" && !value.trim())) return NaN;
-    if (typeof value === "boolean") return Number(value);
-    if (typeof value !== "number" && (typeof value !== "string" || !/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value.trim()))) return NaN;
-    const result = Number(value);
-    return Number.isFinite(result) && result >= 0 ? result : NaN;
   }
 
   function setting(value, fallback, min, max, name) {
@@ -101,47 +87,28 @@
   }
 
   function render(payload, preparedIndex = null) {
-    if (!["raw", "anhydrous"].includes(payload.basis)) return null;
+    const metadata = window.HarkerData.prepareMetadata(payload);
+    if (!metadata) return null;
     const {rows, x, ys, settings} = payload;
-    let components = [], missing = [], incompleteCount = 0;
-    if (payload.basis === "anhydrous") {
-      const byName = new Map();
-      for (const column of payload.columns) {
-        const name = oxide(column);
-        if (name) byName.set(name, [...(byName.get(name) || []), column]);
-      }
-      missing = required.filter(name => !byName.has(name));
-      const irons = iron.filter(name => byName.has(name));
-      if (!irons.length) missing.push("iron oxide");
-      if ([...byName.values()].some(columns => columns.length !== 1)) throw new Error("Anhydrous normalization requires one unambiguous column per oxide.");
-      const totals = ["FeOT", "Fe2O3T"].filter(name => irons.includes(name));
-      if (totals.length > 1 || (totals.length && irons.length > 1)) throw new Error("Ambiguous iron: total iron and other iron columns cannot be normalized together. Keep only the intended iron representation.");
-      if (missing.length && !payload.allow_partial_oxides) throw new Error(`Incomplete oxide set. Missing: ${missing.join(", ")}. Enable normalization with available oxides to proceed with an explicitly partial composition.`);
-      components = [...required.filter(name => byName.has(name)), ...irons].map(name => byName.get(name)[0]);
-      if ([x, ...ys].some(column => !components.includes(column))) throw new Error("Selected axes must belong to the normalization components.");
-    }
-    if ((payload.basis === "raw" ? [x, ...ys] : components).some(column => /(?:ppm|ppb|ug\/g|µg\/g|mg\/kg|g\/t)[\s)\]]*$/i.test(column))) return null;
+    const {components, missing, units} = metadata;
+    const axisLabel = column => window.ChemicalIdentity.unit(column) ? column : `${column} (${units[column]})`;
     const fontSize = setting(settings.font_size, 10, 5, 30, "font_size");
     const titleSize = setting(settings.title_size, 11, 5, 40, "title_size");
     const xLabelSize = setting(settings.x_label_size, fontSize, 5, 40, "x_label_size");
     const xTickSize = setting(settings.x_tick_size, fontSize, 5, 40, "x_tick_size");
     const axisWidth = setting(settings.axis_width, 0.8, 0.3, 5, "axis_width");
+    const tickLength = setting(settings.tick_length, 3.5, 0, 20, "tick_length") * 1.333;
+    const tickWidth = setting(settings.tick_width, 0.8, 0.3, 5, "tick_width") * 1.333;
+    const gridWidth = setting(settings.grid_width, 0.7, 0.2, 5, "grid_width") * 1.333;
+    const tickDirection = settings.ticks || "out", gridStyle = settings.grid_style || "solid", gridColor = settings.grid_color || "#dddddd";
+    if (!["out", "in", "inout", "none"].includes(tickDirection) || !["solid", "dashed", "dotted"].includes(gridStyle) || !/^#[0-9a-f]{6}$/i.test(gridColor)) throw new Error("Invalid axis or grid settings.");
     const symbolSize = setting(settings.symbol_size, 60, 2, 400, "symbol_size");
     const symbolColumn = payload.columns.find(column => column.toLowerCase() === "symbol");
     const colorColumn = payload.columns.find(column => /^(color|colour)$/i.test(column.trim()));
-    const samples = rows.map((row, index) => {
-      let values = null;
-      if (payload.basis === "anhydrous") {
-        const parts = components.map(column => number(row[column]));
-        const sum = parts.reduce((total, value) => total + (Number.isFinite(value) ? value : 0), 0);
-        const complete = parts.every(Number.isFinite) && sum > 0;
-        if (!complete) incompleteCount++;
-        const valid = sum > 0 && (complete || payload.allow_incomplete_rows);
-        values = Object.fromEntries(components.map((column, index) => [column, valid ? parts[index] / sum * 100 : NaN]));
-      }
-      return {row, normalized: values, x: preparedIndex ? preparedIndex.values[index] : values ? values[x] : number(row[x]), values: ys.map(column => values ? values[column] : number(row[column])),
-        marker: markerFor(symbolColumn ? row[symbolColumn] : 19), color: colorFor(colorColumn ? row[colorColumn] : null)};
-    });
+    const prepared = window.HarkerData.prepareSamples(payload, components, preparedIndex);
+    const {incompleteCount} = prepared;
+    const samples = prepared.samples.map(sample => ({...sample,
+      marker: markerFor(symbolColumn ? sample.row[symbolColumn] : 19), color: colorFor(colorColumn ? sample.row[colorColumn] : null)}));
     const fallbacks = new Set();
     const legends = new Map();
     samples.forEach((sample, index) => {
@@ -176,12 +143,12 @@
     const context = canvas.getContext("2d");
     context.scale(2, 2);
     const font = settings.font || "DejaVu Sans";
-    const setFont = size => { context.font = `${size * 1.333}px ${JSON.stringify(font)}, sans-serif`; };
+    const setFont = (size, bold = settings.font_bold, italic = settings.font_italic) => { context.font = `${italic ? "italic " : ""}${bold ? "bold " : ""}${size * 1.333}px ${JSON.stringify(font)}, sans-serif`; };
     context.fillStyle = "white"; context.fillRect(0, 0, width, height);
     context.fillStyle = "black"; context.textAlign = "center"; context.textBaseline = "middle";
     let title = payload.basis === "raw" ? "As reported" : "Anhydrous: available major oxides normalized to 100 wt.%";
     if (payload.basis === "anhydrous" && (missing.length || (incompleteCount && payload.allow_incomplete_rows))) title += " — partial compositions";
-    setFont(titleSize); context.fillText(settings.title || `${x} variation diagrams — ${title}`, width / 2, 20);
+    setFont(titleSize, settings.title_bold ?? settings.font_bold, settings.title_italic ?? settings.font_italic); context.fillText(settings.title || `${x} variation diagrams — ${title}`, width / 2, 20);
     const diagnostics = [], points = [], editRegions = [{section: "title", bounds: [0, 0, 1, Math.min(45 / height, 1)]}];
     ys.forEach((column, panel) => {
       const options = settings.y_axes?.[column] || {};
@@ -202,20 +169,32 @@
       const plotWidth = Math.max(1, panelWidth - leftMargin - 22), plotHeight = Math.max(1, panelHeight - 56 - bottomMargin);
       editRegions.push({section: "y-axes", column, bounds: [(panel % columns) * panelWidth / width, top / height, leftMargin / width, plotHeight / height]});
       editRegions.push({section: "x-axis", bounds: [left / width, (top + plotHeight) / height, plotWidth / width, bottomMargin / height]});
+      editRegions.push({section: "panel", column, bounds: [left / width, top / height, plotWidth / width, plotHeight / height]});
       const px = value => left + (value - xmin) / (xmax - xmin) * plotWidth;
       const py = value => top + plotHeight - (value - ymin) / (ymax - ymin) * plotHeight;
-      context.strokeStyle = "#dddddd"; context.lineWidth = 0.7;
-      for (const tick of xTicks) { context.beginPath(); context.moveTo(px(tick), top); context.lineTo(px(tick), top + plotHeight); context.stroke(); }
-      for (const tick of yTicks) { context.beginPath(); context.moveTo(left, py(tick)); context.lineTo(left + plotWidth, py(tick)); context.stroke(); }
+      if (settings.grid !== false) {
+        context.strokeStyle = gridColor; context.lineWidth = gridWidth;
+        context.setLineDash(gridStyle === "dashed" ? [6, 4] : gridStyle === "dotted" ? [2, 3] : []);
+        for (const tick of xTicks) { context.beginPath(); context.moveTo(px(tick), top); context.lineTo(px(tick), top + plotHeight); context.stroke(); }
+        for (const tick of yTicks) { context.beginPath(); context.moveTo(left, py(tick)); context.lineTo(left + plotWidth, py(tick)); context.stroke(); }
+        context.setLineDash([]);
+      }
       context.strokeStyle = "black"; context.lineWidth = axisWidth * 1.333; context.strokeRect(left, top, plotWidth, plotHeight);
+      if (tickDirection !== "none") {
+        const inward = tickDirection === "in" ? tickLength : tickDirection === "inout" ? tickLength / 2 : 0;
+        const outward = tickDirection === "out" ? tickLength : tickDirection === "inout" ? tickLength / 2 : 0;
+        context.lineWidth = tickWidth;
+        for (const tick of xTicks) { context.beginPath(); context.moveTo(px(tick), top + plotHeight - inward); context.lineTo(px(tick), top + plotHeight + outward); context.stroke(); }
+        for (const tick of yTicks) { context.beginPath(); context.moveTo(left - outward, py(tick)); context.lineTo(left + inward, py(tick)); context.stroke(); }
+      }
       context.fillStyle = "black"; context.textBaseline = "top"; context.textAlign = "center"; setFont(xTickSize);
       for (const tick of xTicks) context.fillText(tickText(tick), px(tick), top + plotHeight + 5);
       context.textBaseline = "middle"; context.textAlign = "right"; setFont(tickSize);
       for (const tick of yTicks) context.fillText(tickText(tick), left - 7, py(tick));
-      context.textAlign = "center"; context.textBaseline = "middle"; setFont(xLabelSize);
-      context.fillText(settings.x_label || (preparedIndex ? x : `${x} (wt.%)`), left + plotWidth / 2, top + plotHeight + 13 + xTickHeight + xLabelHeight / 2);
-      context.save(); context.translate(left - 15 - yTickWidth - labelHeight / 2, top + plotHeight / 2); context.rotate(-Math.PI / 2); setFont(labelSize);
-      context.fillText(options.label || `${column} (wt.%)`, 0, 0); context.restore();
+      context.textAlign = "center"; context.textBaseline = "middle"; setFont(xLabelSize, settings.x_label_bold ?? settings.font_bold, settings.x_label_italic ?? settings.font_italic);
+      context.fillText(settings.x_label || (preparedIndex ? x : payload.trace ? axisLabel(x) : `${x} (wt.%)`), left + plotWidth / 2, top + plotHeight + 13 + xTickHeight + xLabelHeight / 2);
+      context.save(); context.translate(left - 15 - yTickWidth - labelHeight / 2, top + plotHeight / 2); context.rotate(-Math.PI / 2); setFont(labelSize, options.label_bold ?? settings.font_bold, options.label_italic ?? settings.font_italic);
+      context.fillText(options.label || (payload.trace ? axisLabel(column) : `${column} (wt.%)`), 0, 0); context.restore();
       context.save(); context.beginPath(); context.rect(left, top, plotWidth, plotHeight); context.clip(); context.globalAlpha = 0.85;
       samples.forEach((sample, index) => {
         const value = sample.values[panel];
@@ -240,8 +219,16 @@
       const boxHeight = legendHeaderHeight + legendRows * legendRowHeight;
       const center = settings.legend_position || [0.5, (legendHeight / 2) / height];
       const left = center[0] * width - legendWidth / 2, top = (1 - center[1]) * height - boxHeight / 2;
-      context.fillStyle = "white"; context.fillRect(left, top, legendWidth, boxHeight); context.strokeStyle = "#cccccc"; context.strokeRect(left, top, legendWidth, boxHeight);
-      const setLegendFont = () => { context.font = `${legendFontSize * 1.333}px ${JSON.stringify(legendFont)}, sans-serif`; };
+      const backgroundColor = settings.legend_background_color || "#ffffff", borderColor = settings.legend_border_color || "#cccccc";
+      if (!/^#[0-9a-f]{6}$/i.test(backgroundColor) || !/^#[0-9a-f]{6}$/i.test(borderColor)) throw new Error("Invalid legend colors.");
+      const borderWidth = setting(settings.legend_border_width, 1, 0.2, 5, "legend_border_width");
+      context.save();
+      if (settings.legend_background !== false) { context.fillStyle = backgroundColor; context.fillRect(left, top, legendWidth, boxHeight); }
+      if (settings.legend_border !== false) { context.strokeStyle = borderColor; context.lineWidth = borderWidth; context.strokeRect(left, top, legendWidth, boxHeight); }
+      context.restore();
+      const legendStyle = (bold, italic) => `${italic ? "italic " : ""}${bold ? "bold " : ""}`;
+      const legendBold = settings.legend_bold ?? settings.font_bold, legendItalic = settings.legend_italic ?? settings.font_italic;
+      const setLegendFont = () => { context.font = `${legendStyle(legendBold, legendItalic)}${legendFontSize * 1.333}px ${JSON.stringify(legendFont)}, sans-serif`; };
       context.fillStyle = "black"; context.textAlign = "center"; context.textBaseline = "middle"; setLegendFont(); context.fillText("Legend", left + legendWidth / 2, top + legendHeaderHeight / 2);
       entries.forEach((entry, index) => {
         const cellWidth = legendWidth / count, row = Math.floor(index / count), cellLeft = left + (index % count) * cellWidth;
@@ -253,7 +240,7 @@
         const ypos = top + legendHeaderHeight + row * legendRowHeight + legendRowHeight / 2;
         const textX = xpos + (rightAligned ? -1 : 1) * (radius + 7);
         drawMarker(context, entry.marker, entry.color, xpos, ypos, itemSymbolSize); context.fillStyle = "black";
-        context.font = `${(style.size ?? legendFontSize) * 1.333}px ${JSON.stringify(style.font || legendFont)}, sans-serif`; context.textAlign = legendAlign;
+        context.font = `${legendStyle(style.bold ?? legendBold, style.italic ?? legendItalic)}${(style.size ?? legendFontSize) * 1.333}px ${JSON.stringify(style.font || legendFont)}, sans-serif`; context.textAlign = legendAlign;
         context.direction = rightAligned ? "rtl" : "ltr";
         context.fillText(label, textX, ypos, Math.max(1, rightAligned ? textX - cellLeft - 3 : cellLeft + cellWidth - textX - 3));
         legendItems.push({id: entry.id, label, bounds: [cellLeft / width, (top + legendHeaderHeight + row * legendRowHeight) / height, cellWidth / width, legendRowHeight / height]});
@@ -263,7 +250,7 @@
     }
     const auditColumns = payload.basis === "anhydrous" ? components : [x, ...ys];
     const audit = preparedIndex ? (payload.include_audit ? preparedIndex.audit : null) : !payload.include_audit ? null : {
-      engine: "GeoCodile browser preview", basis: payload.basis, unit: "wt.% (assumed when not specified)",
+      engine: "GeoCodile browser preview", basis: payload.basis, unit: payload.trace ? units : "wt.% (assumed when not specified)",
       x, y: ys, components, missing_components: missing,
       formula: payload.basis === "anhydrous" ? "normalized oxide = valid input oxide / sum of valid components × 100" : "Values are plotted as reported; no normalization is applied.",
       allow_partial_oxides: !!payload.allow_partial_oxides, allow_incomplete_rows: !!payload.allow_incomplete_rows,

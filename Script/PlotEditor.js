@@ -2,60 +2,56 @@
   "use strict";
 
   const node = id => document.getElementById(id);
-  const titles = {data: "Data & axes", style: "Fonts, lines & symbols", title: "Diagram title", "x-axis": "X axis", "y-axes": "Y axes", legend: "Legend & grouping"};
+  const titles = {data: "Data & axes", style: "Fonts, lines & symbols", title: "Overall title", "x-axis": "X axis", "y-axes": "Y axes", legend: "Legend & grouping"};
   let initialized = false;
+  let editorFamily = null;
+  let opener = null;
 
-  function close() {
+  function setExpanded(expanded) {
+    document.querySelectorAll('[data-action="edit:plot-settings"], #spider-open-settings').forEach(button => button.setAttribute("aria-expanded", String(expanded)));
+  }
+
+  function close(restoreFocus = false) {
+    editorFamily = null;
     node("options-panel-plot").classList.remove("is-editor-open");
-    document.querySelector('[data-action="edit:plot-settings"]')?.setAttribute("aria-expanded", "false");
+    setExpanded(false);
+    if (restoreFocus && opener?.isConnected && opener.getClientRects?.().length !== 0) opener.focus();
+    opener = null;
   }
 
   function open(section = null, column = null) {
-    const panel = node("options-panel-plot"), settings = node("harker-settings"), message = node("plot-edit-message");
+    const panel = node("options-panel-plot"), message = node("plot-edit-message");
+    const newlyOpened = !panel.classList.contains("is-editor-open");
+    if (newlyOpened) opener = document.activeElement;
+    editorFamily = window.PlotWorkspace.activeFamily();
+    const adapter = editorFamily?.settingsEditor?.();
+    const settings = adapter ? node(adapter.containerId) : null;
     panel.classList.add("is-editor-open");
-    document.querySelector('[data-action="edit:plot-settings"]')?.setAttribute("aria-expanded", "true");
-    message.hidden = !settings.hidden;
-    if (settings.hidden) message.textContent = "Choose a major oxide variation diagram from the Harker menu first.";
-    node("plot-editor-title").textContent = titles[section] || "Plot settings";
-    for (const item of settings.querySelectorAll(":scope > .harker-section")) {
-      item.hidden = Boolean(section && item.id !== `harker-section-${section}`);
-      if (!item.hidden && section) item.open = true;
+    setExpanded(true);
+    message.hidden = Boolean(settings);
+    if (!settings) message.textContent = editorFamily ? "Plot settings are not available for this diagram." : "Choose a diagram to edit its settings.";
+    node("plot-editor-title").textContent = adapter?.titles?.[section] || titles[section] || "Plot settings";
+    node("plot-editor-all").hidden = !section;
+    for (const item of settings?.querySelectorAll(adapter.sectionSelector) || []) {
+      item.hidden = Boolean(section && item.id !== `${adapter.sectionPrefix}${section}`);
+      item.open = Boolean(!item.hidden && section);
     }
-    if (section === "y-axes" && column) {
-      for (const axis of node("harker-y-settings").querySelectorAll(".harker-axis-section")) axis.open = axis.dataset.column === column;
-    }
+    adapter?.selectSection?.(section, column);
     panel.scrollTop = 0;
+    if (newlyOpened) node("plot-editor-close")?.focus();
   }
 
-  function updatePreview() {
-    const image = node("plot-canvas-mount-1").querySelector(".harker-image");
-    const preview = node("plot-export-preview-image"), page = node("plot-export-page");
-    if (image) preview.src = image.src;
-    const sizes = {a4: [210, 297], a3: [297, 420], a2: [420, 594], a1: [594, 841], a0: [841, 1189]};
-    const selection = node("harker-export-size").value;
-    let dimensions = sizes[selection];
-    if (selection === "custom") dimensions = [Number(node("harker-export-width").value), Number(node("harker-export-height").value)];
-    else if (dimensions && node("harker-export-orientation").value === "landscape") dimensions = [...dimensions].reverse();
-    const ratio = dimensions && dimensions.every(value => Number.isFinite(value) && value > 0) ? dimensions[0] / dimensions[1] : image?.naturalWidth / image?.naturalHeight || 1;
-    page.style.aspectRatio = String(Math.max(0.2, Math.min(5, ratio)));
+  function syncActiveFamily() {
+    if (node("options-panel-plot")?.classList.contains("is-editor-open") && editorFamily !== window.PlotWorkspace.activeFamily()) open();
   }
 
-  async function openExport() {
-    if (node("harker-settings").hidden || node("harker-export").disabled) { open(); return; }
-    if (!await window.HarkerPlot.flushPendingUpdates()) return;
-    updatePreview();
-    node("plot-export-status").textContent = "";
-    const dialog = node("plot-export-dialog");
-    if (!dialog.open) dialog.showModal();
-  }
+  function openExport() { return window.PlotExport.openDialog(); }
 
   function init() {
     if (initialized) return;
     initialized = true;
     document.body.appendChild(node("options-panel-plot"));
-    const exportSection = node("harker-section-export");
-    node("plot-export-controls").appendChild(exportSection);
-    exportSection.open = true;
+    window.PlotExport.init();
     const panel = node("options-panel-plot"), header = panel.querySelector(".plot-editor-header");
     const movePanel = (left, top) => {
       const bounds = panel.getBoundingClientRect();
@@ -92,14 +88,15 @@
       const bounds = panel.getBoundingClientRect();
       movePanel(bounds.left, bounds.top);
     });
-    node("plot-editor-close").addEventListener("click", close);
-    node("plot-export-close").addEventListener("click", () => node("plot-export-dialog").close());
-    for (const id of ["harker-export-size", "harker-export-orientation", "harker-export-width", "harker-export-height"]) {
-      node(id).addEventListener("input", updatePreview);
-      node(id).addEventListener("change", updatePreview);
-    }
-    new MutationObserver(() => { node("plot-export-status").textContent = node("harker-status").textContent; }).observe(node("harker-status"), {childList: true, characterData: true, subtree: true});
+    node("plot-editor-close").addEventListener("click", () => close(true));
+    panel.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      event.stopPropagation();
+      close(true);
+    });
+    node("plot-editor-all").addEventListener("click", () => open());
   }
 
-  window.PlotEditor = {init, open, close, openExport};
+  window.PlotEditor = {init, open, close, syncActiveFamily, openExport, exportSvg: (svg, settings, filename) => window.PlotExport.exportSvg(svg, settings, filename)};
 })();

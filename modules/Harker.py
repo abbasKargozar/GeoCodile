@@ -17,7 +17,7 @@ from matplotlib.patches import Patch
 import numpy as np
 import pandas as pd
 
-from modules.Data_Reader import parse_chemical_header
+from modules.ChemicalIdentity import parse_chemical_header
 
 MAJOR = ("SiO2", "TiO2", "Al2O3", "FeOT", "Fe2O3T", "FeO", "Fe2O3", "MnO", "MgO", "CaO", "Na2O", "K2O", "P2O5")
 INDEX_INPUTS = (*MAJOR, "BaO", "SrO")
@@ -72,6 +72,8 @@ def available_fonts(refresh=False):
 def prepare_harker(payload):
     if payload.get("index"):
         return prepare_index_plot(payload)
+    if payload.get("trace"):
+        return prepare_trace_plot(payload)
     columns, rows = payload.get("columns"), payload.get("rows")
     if not isinstance(columns, list) or not isinstance(rows, list) or not rows:
         raise ValueError("A nonempty table is required.")
@@ -132,6 +134,34 @@ def prepare_harker(payload):
     return frame, {"x": x, "ys": ys, "basis": basis, "components": components, "total": len(rows), "missing": missing if basis == "anhydrous" else [], "incomplete_count": incomplete_count, "valid_input": valid_input}
 
 
+def prepare_trace_plot(payload):
+    columns, rows, x, ys = (payload.get(key) for key in ("columns", "rows", "x", "ys"))
+    if not isinstance(columns, list) or not isinstance(rows, list) or not rows or any(not isinstance(row, dict) for row in rows):
+        raise ValueError("A nonempty table is required.")
+    parsed = {column: parse_chemical_header(column) for column in columns if isinstance(column, str)}
+    allowed = {column: item for column, item in parsed.items() if item["category"] == "element" or item["normalized"] in MAJOR}
+    if x not in allowed or allowed[x]["normalized"] not in ("Zr", "Th", "Nb", "Y", "Yb", "Cr", "Ni") or allowed[x]["category"] != "element":
+        raise ValueError("Choose a supported trace-element X axis.")
+    if not isinstance(ys, list) or not ys or len(ys) > 12 or len(set(ys)) != len(ys) or any(column not in allowed or column == x for column in ys):
+        raise ValueError("Choose between 1 and 12 distinct chemical Y axes different from X.")
+    if payload.get("basis", "raw") != "raw":
+        raise ValueError("Trace-element diagrams require values as reported.")
+    units = {}
+    for column in [x, *ys]:
+        item = allowed[column]
+        expected = ("ppm", "ug/g", "µg/g", "mg/kg", "g/t") if item["category"] == "element" else ("%",)
+        if item["unit"] not in expected:
+            raise ValueError(f"Column '{column}' must be in {'ppm' if item['category'] == 'element' else 'wt.%'}.")
+        units[column] = "ppm" if item["category"] == "element" else "wt.%"
+    frame = pd.DataFrame.from_records(rows, columns=[x, *ys])
+    for column in frame:
+        frame[column] = pd.to_numeric(frame[column], errors="coerce")
+    frame = frame.replace([np.inf, -np.inf], np.nan).mask(lambda values: values < 0)
+    return frame, {"x": x, "ys": ys, "basis": "raw", "components": [], "total": len(rows), "missing": [],
+                   "incomplete_count": 0, "valid_input": frame.copy() if payload.get("include_audit") else None,
+                   "trace": True, "units": units}
+
+
 def prepare_index_plot(payload):
     from modules.Differentiation import DEFINITIONS, calculate_index
 
@@ -144,6 +174,10 @@ def prepare_index_plot(payload):
         raise ValueError("A nonempty table is required.")
     recognised = {column: parse_chemical_header(column) for column in columns if isinstance(column, str)}
     recognised = {column: item for column, item in recognised.items() if item["normalized"] in INDEX_INPUTS}
+    if name == "cia":
+        for column in columns:
+            if isinstance(column, str) and re.fullmatch(r"\s*CaO[_ ]silicate\s*(?:\(\s*(?:wt\.?\s*)?%\s*\)|(?:wt\.?\s*)?%)?\s*", column, re.IGNORECASE):
+                recognised[column] = {"normalized": "CaO_silicate", "unit": "%"}
     if name == "di":
         for column in columns:
             if not isinstance(column, str):
@@ -212,7 +246,7 @@ def harker_audit(payload, frame, info):
             panels[column] = {"plotted": plotted, "x": values[info["x"]], "y": values[column], "reason": reason}
         samples.append({"input": {column: row.get(column) for column in columns}, "valid_input": cleaned,
                         "component_sum": total, "normalized": values if info["basis"] == "anhydrous" else None, "panels": panels})
-    return {"engine": "GeoCodile server (pandas and pyrolite)", "basis": info["basis"], "unit": "wt.% (assumed when not specified)",
+    return {"engine": "GeoCodile server (pandas and pyrolite)", "basis": info["basis"], "unit": info.get("units", "wt.% (assumed when not specified)"),
             "x": info["x"], "y": info["ys"], "components": info["components"], "missing_components": info["missing"],
             "formula": "normalized oxide = valid input oxide / sum of valid components × 100" if info["basis"] == "anhydrous" else "Values are plotted as reported; no normalization is applied.",
             "allow_partial_oxides": bool(payload.get("allow_partial_oxides")), "allow_incomplete_rows": bool(payload.get("allow_incomplete_rows")), "samples": samples}
@@ -246,6 +280,8 @@ def render_harker(payload):
     font = settings.get("font", "DejaVu Sans")
     if not isinstance(font, str) or font not in available_fonts():
         raise ValueError("Font is not installed on the plotting system. Refresh the font list.")
+    font_weight = "bold" if settings.get("font_bold") is True else "normal"
+    font_style = "italic" if settings.get("font_italic") is True else "normal"
     def numeric_setting(name, default, low, high):
         try:
             value = float(settings.get(name, default))
@@ -256,6 +292,14 @@ def render_harker(payload):
         return value
     font_size = numeric_setting("font_size", 10, 5, 30)
     axis_width = numeric_setting("axis_width", 0.8, 0.3, 5)
+    tick_length = numeric_setting("tick_length", 3.5, 0, 20)
+    tick_width = numeric_setting("tick_width", 0.8, 0.3, 5)
+    grid_width = numeric_setting("grid_width", 0.7, 0.2, 5)
+    tick_direction = settings.get("ticks", "out")
+    grid_style = settings.get("grid_style", "solid")
+    grid_color = settings.get("grid_color", "#dddddd")
+    if tick_direction not in ("in", "out", "inout", "none") or grid_style not in ("solid", "dashed", "dotted") or not isinstance(grid_color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", grid_color):
+        raise ValueError("Invalid axis or grid settings.")
     symbol_size = numeric_setting("symbol_size", 60, 2, 400)
     legend_width = numeric_setting("legend_width", 0.9, 0.2, 1)
     legend_font_size = numeric_setting("legend_font_size", font_size, 5, 40)
@@ -263,8 +307,15 @@ def render_harker(payload):
     legend_align = settings.get("legend_align", "left")
     if legend_align not in ("left", "right"):
         raise ValueError("Invalid legend alignment.")
+    legend_background_color = settings.get("legend_background_color", "#ffffff")
+    legend_border_color = settings.get("legend_border_color", "#cccccc")
+    if any(not isinstance(color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", color) for color in (legend_background_color, legend_border_color)):
+        raise ValueError("Invalid legend colors.")
+    legend_border_width = numeric_setting("legend_border_width", 1, 0.2, 5)
     legend_row_spacing = numeric_setting("legend_row_spacing", 1, 0.75, 3)
     legend_font = settings.get("legend_font") or font
+    legend_weight = "bold" if settings.get("legend_bold", settings.get("font_bold")) else "normal"
+    legend_style = "italic" if settings.get("legend_italic", settings.get("font_italic")) else "normal"
     if not isinstance(legend_font, str) or legend_font not in available_fonts():
         raise ValueError("Legend font is not installed on the plotting system.")
     legend_labels = settings.get("legend_labels") or {}
@@ -382,7 +433,7 @@ def render_harker(payload):
     panels = math.ceil(count / cols)
     legend_columns = max(1, min(4, len(legend_entries), int(legend_width * cols * 410 / 180)))
     diagnostics = []
-    with LOCK, matplotlib.rc_context({"font.family": [font, "DejaVu Sans"], "font.size": font_size, "axes.linewidth": axis_width, "xtick.major.width": axis_width, "ytick.major.width": axis_width}):
+    with LOCK, matplotlib.rc_context({"font.family": [font, "DejaVu Sans"], "font.size": font_size, "font.weight": font_weight, "font.style": font_style, "axes.labelweight": font_weight, "axes.linewidth": axis_width, "xtick.major.width": axis_width, "ytick.major.width": axis_width}):
         largest_legend_font = max([legend_font_size] + [float(style.get("size", legend_font_size)) for style in legend_item_styles.values()])
         largest_legend_symbol = max([legend_symbol_size] + [float(style.get("symbol_size", legend_symbol_size)) for style in legend_item_styles.values()])
         row_height = max(largest_legend_font * 1.333 + 8, math.sqrt(largest_legend_symbol) * 1.3 + 8, 26 * legend_row_spacing)
@@ -419,13 +470,24 @@ def render_harker(payload):
                     if not math.isfinite(value) or not 5 <= value <= 40:
                         raise ValueError("Y axis font size must be between 5 and 40.")
                     return value
-                axis.set_xlabel(settings.get("x_label") or f"{info['x']} (wt.%)", fontsize=x_label_size)
-                axis.set_ylabel(options.get("label") or f"{y} (wt.%)", fontsize=y_size("label_size"))
-                axis.tick_params(axis="x", labelsize=x_tick_size)
-                axis.tick_params(axis="y", labelsize=y_size("tick_size"))
+                def trace_label(column):
+                    return column if re.search(r"(?:wt\.?\s*%|%|ppm|ug/g|µg/g|mg/kg|g/t)[\s)\]]*$", column, re.IGNORECASE) else f"{column} ({info['units'][column]})"
+                x_default = trace_label(info["x"]) if info.get("trace") else f"{info['x']} (wt.%)"
+                y_default = trace_label(y) if info.get("trace") else f"{y} (wt.%)"
+                axis.set_xlabel(settings.get("x_label") or x_default, fontsize=x_label_size,
+                                fontweight="bold" if settings.get("x_label_bold", settings.get("font_bold")) else "normal",
+                                fontstyle="italic" if settings.get("x_label_italic", settings.get("font_italic")) else "normal")
+                axis.set_ylabel(options.get("label") or y_default, fontsize=y_size("label_size"),
+                                fontweight="bold" if options.get("label_bold", settings.get("font_bold")) else "normal",
+                                fontstyle="italic" if options.get("label_italic", settings.get("font_italic")) else "normal")
+                axis.tick_params(axis="x", labelsize=x_tick_size, direction="out" if tick_direction == "none" else tick_direction, length=0 if tick_direction == "none" else tick_length, width=tick_width)
+                axis.tick_params(axis="y", labelsize=y_size("tick_size"), direction="out" if tick_direction == "none" else tick_direction, length=0 if tick_direction == "none" else tick_length, width=tick_width)
                 axis.set_xlim(*x_limits)
                 axis.set_ylim(*limits(options))
-                axis.grid(alpha=0.2)
+                if settings.get("grid", True):
+                    axis.grid(True, color=grid_color, linewidth=grid_width, linestyle={"solid": "-", "dashed": "--", "dotted": ":"}[grid_style])
+                else:
+                    axis.grid(False)
                 for key, label in sample_labels.items():
                     index = int(key)
                     if index >= len(frame) or not valid_values[index] or not label:
@@ -442,7 +504,10 @@ def render_harker(payload):
                 title += " — partial compositions"
             figure_width = cols * 410
             figure_height = panels * 345 + 45 + legend_height * 100
-            figure.suptitle(settings.get("title") or f"{info['x']} variation diagrams — {title}", fontsize=title_size, y=1 - 20 / figure_height, va="center")
+            figure.suptitle(settings.get("title") or f"{info['x']} variation diagrams — {title}", fontsize=title_size,
+                            fontweight="bold" if settings.get("title_bold", settings.get("font_bold")) else "normal",
+                            fontstyle="italic" if settings.get("title_italic", settings.get("font_italic")) else "normal",
+                            y=1 - 20 / figure_height, va="center")
             renderer = figure.canvas.get_renderer()
             for panel, (axis, y) in enumerate(zip(axes.flat, info["ys"])):
                 options = axis_settings.get(y) or {}
@@ -472,15 +537,24 @@ def render_harker(payload):
                 legend_options = {"loc": "center left", "borderaxespad": 0,
                                   "bbox_to_anchor": (center_x - legend_width / 2, center_y, legend_width, 0),
                                   "bbox_transform": figure.transFigure, "mode": "expand"}
-                legend = figure.legend(handles=handles, title="Legend", ncols=legend_columns,
+                legend = figure.legend(handles=handles, title="Legend", ncols=legend_columns, frameon=True,
                                        markerfirst=legend_align == "left",
-                                       prop={"family": legend_font, "size": legend_font_size}, title_fontsize=legend_font_size,
+                                       prop={"family": legend_font, "size": legend_font_size, "weight": legend_weight, "style": legend_style}, title_fontsize=legend_font_size,
                                        labelspacing=max(0, row_height / (legend_font_size * 1.333) - 1), **legend_options)
+                frame = legend.get_frame()
+                frame.set_alpha(None)
+                frame.set_facecolor(legend_background_color if settings.get("legend_background", True) else "none")
+                frame.set_edgecolor(legend_border_color if settings.get("legend_border", True) else "none")
+                frame.set_linewidth(legend_border_width)
                 legend.get_title().set_fontfamily([legend_font, "DejaVu Sans"])
+                legend.get_title().set_fontweight(legend_weight)
+                legend.get_title().set_fontstyle(legend_style)
                 for index, text in zip(ordered_indices, legend.get_texts()):
                     style = legend_item_styles.get(str(index), {})
                     text.set_fontfamily([style.get("font", legend_font), "DejaVu Sans"])
                     text.set_fontsize(float(style.get("size", legend_font_size)))
+                    text.set_fontweight("bold" if style.get("bold", settings.get("legend_bold", settings.get("font_bold"))) else "normal")
+                    text.set_fontstyle("italic" if style.get("italic", settings.get("legend_italic", settings.get("font_italic"))) else "normal")
                 legend.set_in_layout(False)
                 figure.canvas.draw()
                 renderer = figure.canvas.get_renderer()
@@ -553,6 +627,7 @@ def render_harker(payload):
                     tight = axis.get_tightbbox(renderer).transformed(figure.transFigure.inverted())
                     edit_regions.append({"section": "y-axes", "column": y, "bounds": [tight.x0, 1 - bounds.y1, max(0, bounds.x0 - tight.x0), bounds.height]})
                     edit_regions.append({"section": "x-axis", "bounds": [bounds.x0, 1 - bounds.y0, bounds.width, max(0, bounds.y0 - tight.y0)]})
+                    edit_regions.append({"section": "panel", "column": y, "bounds": [bounds.x0, 1 - bounds.y1, bounds.width, bounds.height]})
                     for index, (x_position, y_position), (x_value, y_value) in zip(indices, positions, coordinates):
                         if bounds.x0 <= x_position <= bounds.x1 and bounds.y0 <= y_position <= bounds.y1:
                             points.append([int(index), round(float(x_position), 6), round(float(1 - y_position), 6), y, float(x_value), float(y_value)])

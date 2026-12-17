@@ -64,6 +64,7 @@
                     const active = (t === tab);
                     t.classList.toggle('is-active', active);
                     t.setAttribute('aria-selected', String(active));
+                    t.tabIndex = active ? 0 : -1;
                 });
 
                 // 2. Toggle corresponding central viewports

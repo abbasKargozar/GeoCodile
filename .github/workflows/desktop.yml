@@ -30,15 +30,36 @@ jobs:
       - name: Install Linux dependencies
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev librsvg2-dev patchelf rpm
+      - uses: msys2/setup-msys2@v2
+        if: runner.os == 'Windows'
+        with:
+          msystem: MINGW64
+          install: mingw-w64-x86_64-cairo
+      - name: Configure Windows Cairo
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          "C:\msys64\mingw64\bin" >> $env:GITHUB_PATH
+          "GEOCODILE_CAIRO_LIBRARY=C:\msys64\mingw64\bin\libcairo-2.dll" >> $env:GITHUB_ENV
+      - name: Configure Linux Cairo
+        if: runner.os == 'Linux'
+        run: echo "GEOCODILE_CAIRO_LIBRARY=/usr/lib/x86_64-linux-gnu/libcairo.so.2" >> "$GITHUB_ENV"
+      - name: Configure macOS Cairo
+        if: runner.os == 'macOS'
+        run: |
+          brew list cairo >/dev/null 2>&1 || brew install cairo
+          echo "GEOCODILE_CAIRO_LIBRARY=$(brew --prefix cairo)/lib/libcairo.2.dylib" >> "$GITHUB_ENV"
       - name: Install backend build dependencies
         run: python -m pip install -r requirements.txt pyinstaller
       - name: Build backend
         run: python scripts/build_backend.py
+      - name: Test packaged backend and plot exports
+        run: python scripts/check_desktop_backend.py dist/geocodile-backend${{ runner.os == 'Windows' && '.exe' || '' }}
       - name: Build desktop packages
         run: npx --yes @tauri-apps/cli@^2 build --bundles ${{ matrix.bundles }}
       - uses: actions/upload-artifact@v4
         with:
-          name: geocodile-archean-${{ matrix.os }}
+          name: geocodile-proterozoic-${{ matrix.os }}
           path: |
             src-tauri/target/release/bundle/deb/*.deb
             src-tauri/target/release/bundle/rpm/*.rpm

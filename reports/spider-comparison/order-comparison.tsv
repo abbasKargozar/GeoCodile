@@ -1,0 +1,17 @@
+standard	gcdkit_model	shared_elements	same_order	geocodile_order	gcdkit_order
+spider:ree-mcdonough-sun-1995	REE chondrite (McDonough & Sun 1995)	14	True	La, Ce, Pr, Nd, Sm, Eu, Gd, Tb, Dy, Ho, Er, Tm, Yb, Lu	La, Ce, Pr, Nd, Sm, Eu, Gd, Tb, Dy, Ho, Er, Tm, Yb, Lu
+spider:ree-boynton-1984	REE chondrite (Boynton 1984)	14	True	La, Ce, Pr, Nd, Sm, Eu, Gd, Tb, Dy, Ho, Er, Tm, Yb, Lu	La, Ce, Pr, Nd, Sm, Eu, Gd, Tb, Dy, Ho, Er, Tm, Yb, Lu
+spider:ree-nakamura-1974	REE chondrite (Nakamura 1974)	10	True	La, Ce, Nd, Sm, Eu, Gd, Dy, Er, Yb, Lu	La, Ce, Nd, Sm, Eu, Gd, Dy, Er, Yb, Lu
+spider:ree-anders-grevesse-1989	REE chondrite (Anders & Grevesse 1989)	14	True	La, Ce, Pr, Nd, Sm, Eu, Gd, Tb, Dy, Ho, Er, Tm, Yb, Lu	La, Ce, Pr, Nd, Sm, Eu, Gd, Tb, Dy, Ho, Er, Tm, Yb, Lu
+spider:ree-palme-oneill-2014	REE chondrite (Palme & O'Neill 2014)	14	True	La, Ce, Pr, Nd, Sm, Eu, Gd, Tb, Dy, Ho, Er, Tm, Yb, Lu	La, Ce, Pr, Nd, Sm, Eu, Gd, Tb, Dy, Ho, Er, Tm, Yb, Lu
+spider:pm-sun-mcdonough-1989	Primitive Mantle Long (Sun & McDonough 1989)	30	True	Cs, Rb, Ba, Th, U, Nb, Ta, K, La, Ce, Pb, Pr, Sr, P, Nd, Sm, Zr, Hf, Eu, Ti, Gd, Tb, Dy, Li, Y, Ho, Er, Tm, Yb, Lu	Cs, Rb, Ba, Th, U, Nb, Ta, K, La, Ce, Pb, Pr, Sr, P, Nd, Sm, Zr, Hf, Eu, Ti, Gd, Tb, Dy, Li, Y, Ho, Er, Tm, Yb, Lu
+spider:pyrolite-mcdonough-sun-1995	Primitive mantle (McDonough & Sun 1995)	22	True	Cs, Rb, Ba, Th, U, Nb, Ta, La, Ce, Pb, Pr, Sr, P, Nd, Zr, Sm, Eu, Ti, Dy, Y, Yb, Lu	Cs, Rb, Ba, Th, U, Nb, Ta, La, Ce, Pb, Pr, Sr, P, Nd, Zr, Sm, Eu, Ti, Dy, Y, Yb, Lu
+spider:nmorb-sun-mcdonough-1989	NMORB Long (Sun & McDonough 1989)	30	True	Cs, Rb, Ba, Th, U, Nb, Ta, K, La, Ce, Pb, Pr, Sr, P, Nd, Sm, Zr, Hf, Eu, Ti, Gd, Tb, Dy, Li, Y, Ho, Er, Tm, Yb, Lu	Cs, Rb, Ba, Th, U, Nb, Ta, K, La, Ce, Pb, Pr, Sr, P, Nd, Sm, Zr, Hf, Eu, Ti, Gd, Tb, Dy, Li, Y, Ho, Er, Tm, Yb, Lu
+spider:emorb-sun-mcdonough-1989	EMORB (Sun & McDonough 1989)	22	True	Cs, Rb, Ba, Th, U, Nb, K, La, Ce, Pb, Pr, Sr, P, Nd, Zr, Sm, Eu, Ti, Dy, Y, Yb, Lu	Cs, Rb, Ba, Th, U, Nb, K, La, Ce, Pb, Pr, Sr, P, Nd, Zr, Sm, Eu, Ti, Dy, Y, Yb, Lu
+spider:oib-sun-mcdonough-1989	OIB (Sun & McDonough 1989)	22	True	Cs, Rb, Ba, Th, U, Nb, K, La, Ce, Pb, Pr, Sr, P, Nd, Zr, Sm, Eu, Ti, Dy, Y, Yb, Lu	Cs, Rb, Ba, Th, U, Nb, K, La, Ce, Pb, Pr, Sr, P, Nd, Zr, Sm, Eu, Ti, Dy, Y, Yb, Lu
+spider:morb-pearce-1983	MORB (Pearce 1983)	12	True	Sr, Rb, Ba, Th, Ta, Nb, Ce, Zr, Hf, Sm, Y, Yb	Sr, Rb, Ba, Th, Ta, Nb, Ce, Zr, Hf, Sm, Y, Yb
+spider:org-pearce-1984	ORG (Pearce et al. 1984)	12	True	K2O, Rb, Ba, Th, Ta, Nb, Ce, Hf, Zr, Sm, Y, Yb	K2O, Rb, Ba, Th, Ta, Nb, Ce, Hf, Zr, Sm, Y, Yb
+spider:chondrite-multi-thompson-1982	Chondrites (Thompson 1982)	19	True	Ba, Rb, Th, K, Nb, Ta, La, Ce, Sr, Nd, P, Sm, Zr, Hf, Ti, Tb, Y, Tm, Yb	Ba, Rb, Th, K, Nb, Ta, La, Ce, Sr, Nd, P, Sm, Zr, Hf, Ti, Tb, Y, Tm, Yb
+spider:crust-taylor-mclennan-1995-ucc	Upper Continental Crust (Taylor & McLennan 1995)	21	False	Cs, Rb, Ba, Th, U, Nb, Ta, K, La, Ce, Sr, P, Nd, Sm, Zr, Hf, Ti, Tb, Y, Tm, Yb	Cs, Rb, Ba, Th, U, K, Nb, Ta, La, Ce, Sr, Nd, P, Hf, Zr, Sm, Ti, Tb, Y, Tm, Yb
+spider:crust-taylor-mclennan-1995-lcc	Lower Continental Crust (Taylor & McLennan 1995)	20	False	Cs, Rb, Ba, Th, U, Nb, Ta, K, La, Ce, Sr, Nd, Sm, Zr, Hf, Ti, Tb, Y, Tm, Yb	Cs, Rb, Ba, Th, U, K, Nb, Ta, La, Ce, Sr, Nd, Hf, Zr, Sm, Ti, Tb, Y, Tm, Yb
+spider:crust-taylor-mclennan-1995-bcc	Bulk Continental Crust (Taylor & McLennan 1995)	20	False	Cs, Rb, Ba, Th, U, Nb, Ta, K, La, Ce, Sr, Nd, Sm, Zr, Hf, Ti, Tb, Y, Tm, Yb	Cs, Rb, Ba, Th, U, K, Nb, Ta, La, Ce, Sr, Nd, Hf, Zr, Sm, Ti, Tb, Y, Tm, Yb

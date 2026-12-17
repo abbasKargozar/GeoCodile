@@ -1,0 +1,8 @@
+args <- commandArgs(trailingOnly = TRUE)
+if (length(args) != 3) stop("Expected sample, reference and output CSV paths")
+invisible(capture.output(suppressPackageStartupMessages(library(GCDkit))))
+options(gcd.shut.up = TRUE, gcd.menus = "")
+samples <- as.matrix(read.csv(args[1], row.names = 1, check.names = FALSE))
+reference <- as.matrix(read.csv(args[2], row.names = 1, check.names = FALSE))
+normalized <- spider(samples, reference, plot = FALSE)
+write.csv(normalized, args[3], row.names = TRUE, na = "")

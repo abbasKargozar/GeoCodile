@@ -42,3 +42,11 @@ src-tauri/gen/schemas/
 build/
 dist/
 *.spec
+
+# Local desktop, accessibility, and UI verification artifacts
+/.desktop-build-check-*/
+/.desktop-build-check-path
+/.desktop-ui-check/
+/.orca-accessibility-check/
+/.ui-verify-*/
+/tauri-build.log

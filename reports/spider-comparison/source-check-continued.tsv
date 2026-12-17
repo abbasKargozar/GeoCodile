@@ -1,0 +1,64 @@
+standard	element	source_ppm	geocodile_ppm	relative_difference	source
+spider:pge-barnes-1985-mantle	Os	0.0042	0.0042	0.0	primary: Barnes et al. (1988), Table 1, PDF page 6, estimate of mantle; ppb converted to ppm
+spider:pge-barnes-1985-mantle	Ir	0.0044	0.0044	0.0	primary: Barnes et al. (1988), Table 1, PDF page 6, estimate of mantle; ppb converted to ppm
+spider:pge-barnes-1985-mantle	Ru	0.0056	0.0056	0.0	primary: Barnes et al. (1988), Table 1, PDF page 6, estimate of mantle; ppb converted to ppm
+spider:pge-barnes-1985-mantle	Rh	0.0016	0.0016	0.0	primary: Barnes et al. (1988), Table 1, PDF page 6, estimate of mantle; ppb converted to ppm
+spider:pge-barnes-1985-mantle	Pt	0.0083	0.0083	0.0	primary: Barnes et al. (1988), Table 1, PDF page 6, estimate of mantle; ppb converted to ppm
+spider:pge-barnes-1985-mantle	Pd	0.0044	0.0044	0.0	primary: Barnes et al. (1988), Table 1, PDF page 6, estimate of mantle; ppb converted to ppm
+spider:pge-barnes-1985-mantle	Au	0.0012	0.0012	0.0	primary: Barnes et al. (1988), Table 1, PDF page 6, estimate of mantle; ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Li	20	20.0	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	P	700	700.0	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	K	28000	28000.0	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Sc	13.6	13.6	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Ti	4100	4100.0	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	V	107	107.0	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Cr	83	83.0	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Co	17	17.0	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Ni	44	44.0	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Cu	25	25.0	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Zn	71	71.0	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Rb	112	112.0	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Sr	350	350.0	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Y	22	22.0	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Zr	190	190.0	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Nb	12	12.0	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Mo	1.5	1.5	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Sn	5.5	5.5	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Sb	0.2	0.2	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Cs	4.6	4.6	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Ba	550	550.0	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	La	30	30.0	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Ce	64	64.0	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Pr	7.1	7.1	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Nd	26	26.0	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Sm	4.5	4.5	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Eu	0.88	0.88	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Gd	3.8	3.8	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Tb	0.64	0.64	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Dy	3.5	3.5	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Ho	0.8	0.8	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Er	2.3	2.3	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Tm	0.33	0.33	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Yb	2.2	2.2	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Lu	0.32	0.32	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Hf	5.8	5.8	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Ta	1	1.0	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	W	2	2.0	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Tl	0.75	0.75	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Pb	17	17.0	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	Th	10.7	10.7	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-ucc-mclennan-2001	U	2.8	2.8	0.0	primary: McLennan (2001), Table 5, PDF pages 20–21; K and Ti wt% and Tl ppb converted to ppm
+spider:sed-es-haskin-1966	Y	31.8	31.8	0.0	primary: Haskin & Haskin (1966), Table 1, European shale This work column; Dy not reported
+spider:sed-es-haskin-1966	La	41.1	41.1	0.0	primary: Haskin & Haskin (1966), Table 1, European shale This work column; Dy not reported
+spider:sed-es-haskin-1966	Ce	81.3	81.3	0.0	primary: Haskin & Haskin (1966), Table 1, European shale This work column; Dy not reported
+spider:sed-es-haskin-1966	Pr	10.4	10.4	0.0	primary: Haskin & Haskin (1966), Table 1, European shale This work column; Dy not reported
+spider:sed-es-haskin-1966	Nd	40.1	40.1	0.0	primary: Haskin & Haskin (1966), Table 1, European shale This work column; Dy not reported
+spider:sed-es-haskin-1966	Sm	7.3	7.3	0.0	primary: Haskin & Haskin (1966), Table 1, European shale This work column; Dy not reported
+spider:sed-es-haskin-1966	Eu	1.52	1.52	0.0	primary: Haskin & Haskin (1966), Table 1, European shale This work column; Dy not reported
+spider:sed-es-haskin-1966	Gd	6.03	6.03	0.0	primary: Haskin & Haskin (1966), Table 1, European shale This work column; Dy not reported
+spider:sed-es-haskin-1966	Tb	1.05	1.05	0.0	primary: Haskin & Haskin (1966), Table 1, European shale This work column; Dy not reported
+spider:sed-es-haskin-1966	Ho	1.2	1.2	0.0	primary: Haskin & Haskin (1966), Table 1, European shale This work column; Dy not reported
+spider:sed-es-haskin-1966	Er	3.55	3.55	0.0	primary: Haskin & Haskin (1966), Table 1, European shale This work column; Dy not reported
+spider:sed-es-haskin-1966	Tm	0.56	0.56	0.0	primary: Haskin & Haskin (1966), Table 1, European shale This work column; Dy not reported
+spider:sed-es-haskin-1966	Yb	3.29	3.29	0.0	primary: Haskin & Haskin (1966), Table 1, European shale This work column; Dy not reported
+spider:sed-es-haskin-1966	Lu	0.58	0.58	0.0	primary: Haskin & Haskin (1966), Table 1, European shale This work column; Dy not reported

@@ -21,6 +21,15 @@ class DifferentiationTests(unittest.TestCase):
         self.assertIsNone(calculate_index("cia", {**sample, "P2O5": None})["value"])
         self.assertIn("exceeds", calculate_index("cia", {**sample, "P2O5": 20})["reason"])
 
+    def test_cia_uses_supplied_silicate_calcium_without_phosphate(self):
+        sample = {"Al2O3": 22.9, "Na2O": 1.11, "K2O": 2.28, "CaO_silicate": 0.8}
+        result = calculate_index("cia", sample)
+        aluminum = 22.9 / 101.9613
+        expected = 100 * aluminum / (aluminum + 0.8 / 56.0774 + 1.11 / 61.97894 + 2.28 / 94.196)
+        self.assertAlmostEqual(result["value"], expected)
+        self.assertIn("User-provided", result["details"]["method"])
+        self.assertIsNone(calculate_index("cia", {**sample, "CaO_silicate": None, "CaO": 2.36, "P2O5": 0.4})["value"])
+
     def test_simpson_1954_published_analysis(self):
         sample = {"MgO": 6.7, "FeO": 8.5, "Fe2O3": 2.7, "CaO": 12.0, "Na2O": 2.5, "K2O": 0.8}
         self.assertAlmostEqual(calculate_index("simpson_mafic", sample)["value"], 62.7, delta=0.2)

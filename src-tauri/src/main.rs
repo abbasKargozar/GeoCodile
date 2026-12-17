@@ -55,9 +55,9 @@ fn create_desktop_shortcut(app: &tauri::AppHandle, executable: &std::path::Path)
     if !desktop.is_dir() {
         return;
     }
-    let shortcut = desktop.join("GeoCodile Archean.desktop");
+    let shortcut = desktop.join("GeoCodile Proterozoic.desktop");
     let Ok(mut file) = std::fs::OpenOptions::new().write(true).create_new(true).open(&shortcut) else { return };
-    let content = "[Desktop Entry]\nType=Application\nName=GeoCodile Archean\nComment=Geochemical data analysis\nExec=/usr/bin/geocodile\nIcon=geocodile\nTerminal=false\nCategories=Education;Science;\n";
+    let content = "[Desktop Entry]\nType=Application\nName=GeoCodile Proterozoic\nComment=Geochemical data analysis\nExec=/usr/bin/geocodile\nIcon=geocodile\nTerminal=false\nCategories=Education;Science;\n";
     if file.write_all(content.as_bytes()).is_ok() {
         let _ = std::fs::set_permissions(&shortcut, std::fs::Permissions::from_mode(0o755));
         let _ = Command::new("gio").arg("set").arg(&shortcut).args(["metadata::trusted", "true"]).status();

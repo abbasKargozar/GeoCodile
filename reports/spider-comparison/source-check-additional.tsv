@@ -1,0 +1,370 @@
+standard	element	primary_ppm	geocodile_ppm	relative_difference	source
+spider:crust-rudnick-gao-2003-mcc	Ti	4135.507418769173	4135.507418769173	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	K	19093.47995023122	19093.47995023122	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	P	654.6402260678414	654.6402260678414	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Li	12.0	12.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	F	524.0	524.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Rb	65.0	65.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Sr	282.0	282.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Y	20.0	20.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Zr	149.0	149.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Nb	10.0	10.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Mo	0.6	0.6	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Sn	1.3	1.3	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Sb	0.28	0.28	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Cs	2.2	2.2	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Ba	532.0	532.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	La	24.0	24.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Ce	53.0	53.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Pr	5.8	5.8	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Nd	25.0	25.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Sm	4.6	4.6	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Eu	1.4	1.4	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Gd	4.0	4.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Tb	0.7	0.7	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Dy	3.8	3.8	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Ho	0.82	0.82	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Er	2.3	2.3	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Tm	0.32	0.32	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Yb	2.2	2.2	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Lu	0.4	0.4	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Hf	4.4	4.4	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Ta	0.6	0.6	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	W	0.6	0.6	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Tl	0.27	0.27	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Pb	15.2	15.2	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	Th	6.5	6.5	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-mcc	U	1.3	1.3	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Ti	4315.312089150441	4315.312089150441	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	K	15025.738569529787	15025.738569529787	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	P	567.3548625921292	567.3548625921292	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Li	16.0	16.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	F	553.0	553.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Rb	49.0	49.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Sr	320.0	320.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Y	19.0	19.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Zr	132.0	132.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Nb	8.0	8.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Mo	0.8	0.8	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Sn	1.7	1.7	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Sb	0.2	0.2	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Cs	2.0	2.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Ba	456.0	456.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	La	20.0	20.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Ce	43.0	43.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Pr	4.9	4.9	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Nd	20.0	20.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Sm	3.9	3.9	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Eu	1.1	1.1	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Gd	3.7	3.7	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Tb	0.6	0.6	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Dy	3.6	3.6	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Ho	0.77	0.77	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Er	2.1	2.1	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Tm	0.28	0.28	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Yb	1.9	1.9	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Lu	0.3	0.3	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Hf	3.7	3.7	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Ta	0.7	0.7	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	W	1.0	1.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Tl	0.5	0.5	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Pb	11.0	11.0	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	Th	5.6	5.6	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:crust-rudnick-gao-2003-bcc	U	1.3	1.3	0.0	Rudnick & Gao 2003, Table 11, PDF pages 53–54; oxide wt% converted to elemental ppm
+spider:dm-workman-hart-2005	Rb	0.05	0.05	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:dm-workman-hart-2005	Ba	0.563	0.563	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:dm-workman-hart-2005	Th	0.0079	0.0079	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:dm-workman-hart-2005	U	0.0032	0.0032	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:dm-workman-hart-2005	Nb	0.1485	0.1485	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:dm-workman-hart-2005	Ta	0.0096	0.0096	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:dm-workman-hart-2005	La	0.192	0.192	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:dm-workman-hart-2005	Ce	0.55	0.55	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:dm-workman-hart-2005	Pb	0.018	0.018	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:dm-workman-hart-2005	Pr	0.107	0.107	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:dm-workman-hart-2005	Nd	0.581	0.581	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:dm-workman-hart-2005	Sr	7.664	7.664	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:dm-workman-hart-2005	Zr	5.082	5.082	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:dm-workman-hart-2005	Hf	0.157	0.157	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:dm-workman-hart-2005	Sm	0.239	0.239	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:dm-workman-hart-2005	Eu	0.096	0.096	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:dm-workman-hart-2005	Ti	716.3	716.3	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:dm-workman-hart-2005	Gd	0.358	0.358	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:dm-workman-hart-2005	Tb	0.07	0.07	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:dm-workman-hart-2005	Dy	0.505	0.505	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:dm-workman-hart-2005	Ho	0.115	0.115	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:dm-workman-hart-2005	Y	3.328	3.328	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:dm-workman-hart-2005	Er	0.348	0.348	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:dm-workman-hart-2005	Yb	0.365	0.365	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:dm-workman-hart-2005	Lu	0.058	0.058	0.0	Workman & Hart 2005, Table 2, PDF page 9, average DMM
+spider:sed-paas-pourmand-2012	Y	27.31	27.31	0.0	Pourmand et al. 2012, Table 6, PDF page 10, mean of nine PAAS samples
+spider:sed-paas-pourmand-2012	La	44.56	44.56	0.0	Pourmand et al. 2012, Table 6, PDF page 10, mean of nine PAAS samples
+spider:sed-paas-pourmand-2012	Ce	88.25	88.25	0.0	Pourmand et al. 2012, Table 6, PDF page 10, mean of nine PAAS samples
+spider:sed-paas-pourmand-2012	Pr	10.15	10.15	0.0	Pourmand et al. 2012, Table 6, PDF page 10, mean of nine PAAS samples
+spider:sed-paas-pourmand-2012	Nd	37.32	37.32	0.0	Pourmand et al. 2012, Table 6, PDF page 10, mean of nine PAAS samples
+spider:sed-paas-pourmand-2012	Sm	6.884	6.884	0.0	Pourmand et al. 2012, Table 6, PDF page 10, mean of nine PAAS samples
+spider:sed-paas-pourmand-2012	Eu	1.215	1.215	0.0	Pourmand et al. 2012, Table 6, PDF page 10, mean of nine PAAS samples
+spider:sed-paas-pourmand-2012	Gd	6.043	6.043	0.0	Pourmand et al. 2012, Table 6, PDF page 10, mean of nine PAAS samples
+spider:sed-paas-pourmand-2012	Tb	0.8914	0.8914	0.0	Pourmand et al. 2012, Table 6, PDF page 10, mean of nine PAAS samples
+spider:sed-paas-pourmand-2012	Dy	5.325	5.325	0.0	Pourmand et al. 2012, Table 6, PDF page 10, mean of nine PAAS samples
+spider:sed-paas-pourmand-2012	Ho	1.053	1.053	0.0	Pourmand et al. 2012, Table 6, PDF page 10, mean of nine PAAS samples
+spider:sed-paas-pourmand-2012	Er	3.075	3.075	0.0	Pourmand et al. 2012, Table 6, PDF page 10, mean of nine PAAS samples
+spider:sed-paas-pourmand-2012	Tm	0.451	0.451	0.0	Pourmand et al. 2012, Table 6, PDF page 10, mean of nine PAAS samples
+spider:sed-paas-pourmand-2012	Yb	3.012	3.012	0.0	Pourmand et al. 2012, Table 6, PDF page 10, mean of nine PAAS samples
+spider:sed-paas-pourmand-2012	Lu	0.4386	0.4386	0.0	Pourmand et al. 2012, Table 6, PDF page 10, mean of nine PAAS samples
+spider:ree-palme-oneill-2014	La	0.2414	0.2414	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:ree-palme-oneill-2014	Ce	0.6194	0.6194	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:ree-palme-oneill-2014	Pr	0.0939	0.0939	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:ree-palme-oneill-2014	Nd	0.4737	0.4737	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:ree-palme-oneill-2014	Sm	0.1536	0.1536	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:ree-palme-oneill-2014	Eu	0.05883	0.05883	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:ree-palme-oneill-2014	Gd	0.2069	0.2069	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:ree-palme-oneill-2014	Tb	0.03797	0.03797	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:ree-palme-oneill-2014	Dy	0.2558	0.2558	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:ree-palme-oneill-2014	Ho	0.05644	0.05644	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:ree-palme-oneill-2014	Er	0.1655	0.1655	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:ree-palme-oneill-2014	Tm	0.02609	0.02609	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:ree-palme-oneill-2014	Yb	0.1687	0.1687	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:ree-palme-oneill-2014	Lu	0.02503	0.02503	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Li	1.6	1.6	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	F	25.0	25.0	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	P	87.0	87.0	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	K	260.0	260.0	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Ti	1265.0	1265.0	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Rb	0.605	0.605	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Sr	22.0	22.0	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Y	4.13	4.13	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Zr	10.3	10.3	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Nb	0.595	0.595	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Mo	0.047	0.047	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Sn	0.14	0.14	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Sb	0.0054	0.0054	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Cs	0.018	0.018	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Ba	6.85	6.85	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	La	0.6832	0.6832	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Ce	1.7529	1.7529	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Pr	0.2657	0.2657	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Nd	1.341	1.341	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Sm	0.4347	0.4347	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Eu	0.1665	0.1665	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Gd	0.5855	0.5855	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Tb	0.1075	0.1075	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Dy	0.7239	0.7239	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Ho	0.1597	0.1597	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Er	0.4684	0.4684	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Tm	0.07383	0.07383	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Yb	0.4774	0.4774	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Lu	0.07083	0.07083	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Hf	0.3014	0.3014	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Ta	0.043	0.043	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	W	0.012	0.012	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Tl	0.0041	0.0041	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Pb	0.185	0.185	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	Th	0.0849	0.0849	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:pm-palme-oneill-2014	U	0.0229	0.0229	0.0	Palme & O’Neill 2014, Table 4, PDF pages 14–15, CI and mantle columns
+spider:crust-taylor-mclennan-1995-ucc	Li	20.0	20.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	P	700.0	700.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	K	28000.0	28000.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Ti	3000.0	3000.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Rb	112.0	112.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Sr	350.0	350.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Y	22.0	22.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Zr	190.0	190.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Nb	25.0	25.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Mo	1.5	1.5	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Sn	5.5	5.5	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Sb	0.2	0.2	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Cs	3.7	3.7	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Ba	550.0	550.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	La	30.0	30.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Ce	64.0	64.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Pr	7.1	7.1	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Nd	26.0	26.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Sm	4.5	4.5	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Eu	0.88	0.88	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Gd	3.8	3.8	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Tb	0.64	0.64	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Dy	3.5	3.5	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Ho	0.8	0.8	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Er	2.3	2.3	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Tm	0.33	0.33	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Yb	2.2	2.2	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Lu	0.32	0.32	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Hf	5.8	5.8	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Ta	2.2	2.2	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	W	2.0	2.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Tl	0.75	0.75	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Pb	20.0	20.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	Th	10.7	10.7	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-ucc	U	2.8	2.8	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Li	13.0	13.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	K	9100.0	9100.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Ti	5400.0	5400.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Rb	32.0	32.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Sr	260.0	260.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Y	20.0	20.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Zr	100.0	100.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Nb	11.0	11.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Mo	1.0	1.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Sn	2.5	2.5	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Sb	0.2	0.2	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Cs	1.0	1.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Ba	250.0	250.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	La	16.0	16.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Ce	33.0	33.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Pr	3.9	3.9	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Nd	16.0	16.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Sm	3.5	3.5	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Eu	1.1	1.1	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Gd	3.3	3.3	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Tb	0.6	0.6	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Dy	3.7	3.7	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Ho	0.78	0.78	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Er	2.2	2.2	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Tm	0.32	0.32	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Yb	2.2	2.2	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Lu	0.3	0.3	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Hf	3.0	3.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Ta	1.0	1.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	W	1.0	1.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Tl	0.36	0.36	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Pb	8.0	8.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	Th	3.5	3.5	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-bcc	U	0.91	0.91	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Li	11.0	11.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	K	2800.0000000000005	2800.0	1.1102230246251565e-16	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Ti	6000.0	6000.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Rb	5.3	5.3	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Sr	230.0	230.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Y	19.0	19.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Zr	70.0	70.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Nb	6.0	6.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Mo	0.8	0.8	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Sn	1.5	1.5	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Sb	0.2	0.2	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Cs	0.1	0.1	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Ba	150.0	150.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	La	11.0	11.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Ce	23.0	23.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Pr	2.8	2.8	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Nd	12.7	12.7	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Sm	3.17	3.17	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Eu	1.17	1.17	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Gd	3.13	3.13	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Tb	0.59	0.59	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Dy	3.6	3.6	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Ho	0.77	0.77	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Er	2.2	2.2	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Tm	0.32	0.32	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Yb	2.2	2.2	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Lu	0.29	0.29	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Hf	2.1	2.1	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Ta	0.6	0.6	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	W	0.7	0.7	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Tl	0.23	0.23	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Pb	4.0	4.0	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	Th	1.06	1.06	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-taylor-mclennan-1995-lcc	U	0.28	0.28	0.0	Taylor & McLennan 1995, Table 3, PDF page 8; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	K	21400	21400.0	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Ti	4010	4010.0	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	P	757	757.0	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Ba	584	584.0	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	F	525	525.0	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Sr	333	333.0	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Zr	203	203.0	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Rb	78	78.0	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Ce	60	60.0	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	La	30	30.0	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Nd	27	27.0	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Mo	1.1	1.1	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	W	1	1.0	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Y	24	24.0	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Nb	19	19.0	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Ho	0.8	0.8	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Li	18	18.0	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Tb	0.65	0.65	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Tl	0.52	0.52	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Lu	0.35	0.35	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Pb	14.8	14.8	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Tm	0.3	0.3	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Sb	0.3	0.3	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Th	8.5	8.5	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Pr	6.7	6.7	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Sm	5.3	5.3	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Hf	4.9	4.9	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Gd	4	4.0	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Dy	3.8	3.8	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Cs	3.4	3.4	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Sn	2.3	2.3	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Er	2.1	2.1	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Yb	2	2.0	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	U	1.7	1.7	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Eu	1.3	1.3	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:crust-wedepohl-1995	Ta	1.1	1.1	0.0	Wedepohl 1995, Table 2, PDF page 4, manually transcribed; elemental wt% and ppb converted to ppm
+spider:sed-nasc-gromet-1984	K	31545.749482990715	31545.749482990715	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	Sc	14.9	14.9	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	Cr	124.5	124.5	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	Co	25.7	25.7	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	Ni	58	58.0	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	As	28.4	28.4	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	Br	0.69	0.69	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	Rb	125	125.0	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	Sr	142	142.0	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	Zr	200	200.0	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	Sb	2.09	2.09	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	Cs	5.16	5.16	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	Ba	636	636.0	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	La	31.1	31.1	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	Ce	66.7	66.7	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	Nd	27.4	27.4	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	Sm	5.59	5.59	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	Eu	1.18	1.18	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	Tb	0.85	0.85	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	Yb	3.06	3.06	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	Lu	0.456	0.456	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	Hf	6.3	6.3	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	Ta	1.12	1.12	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	W	2.1	2.1	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	Th	12.3	12.3	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:sed-nasc-gromet-1984	U	2.66	2.66	0.0	Gromet et al. 1984, Table 3, PDF page 6, column 12, manually transcribed; K2O wt% converted to elemental ppm
+spider:ree-boynton-1984	La	0.31	0.31	0.0	Boynton 1984, Table 3.3, PDF page 29, recommended chondrite column
+spider:ree-boynton-1984	Ce	0.808	0.808	0.0	Boynton 1984, Table 3.3, PDF page 29, recommended chondrite column
+spider:ree-boynton-1984	Pr	0.122	0.122	0.0	Boynton 1984, Table 3.3, PDF page 29, recommended chondrite column
+spider:ree-boynton-1984	Nd	0.6	0.6	0.0	Boynton 1984, Table 3.3, PDF page 29, recommended chondrite column
+spider:ree-boynton-1984	Sm	0.195	0.195	0.0	Boynton 1984, Table 3.3, PDF page 29, recommended chondrite column
+spider:ree-boynton-1984	Eu	0.0735	0.0735	0.0	Boynton 1984, Table 3.3, PDF page 29, recommended chondrite column
+spider:ree-boynton-1984	Gd	0.259	0.259	0.0	Boynton 1984, Table 3.3, PDF page 29, recommended chondrite column
+spider:ree-boynton-1984	Tb	0.0474	0.0474	0.0	Boynton 1984, Table 3.3, PDF page 29, recommended chondrite column
+spider:ree-boynton-1984	Dy	0.322	0.322	0.0	Boynton 1984, Table 3.3, PDF page 29, recommended chondrite column
+spider:ree-boynton-1984	Ho	0.0718	0.0718	0.0	Boynton 1984, Table 3.3, PDF page 29, recommended chondrite column
+spider:ree-boynton-1984	Er	0.21	0.21	0.0	Boynton 1984, Table 3.3, PDF page 29, recommended chondrite column
+spider:ree-boynton-1984	Tm	0.0324	0.0324	0.0	Boynton 1984, Table 3.3, PDF page 29, recommended chondrite column
+spider:ree-boynton-1984	Yb	0.209	0.209	0.0	Boynton 1984, Table 3.3, PDF page 29, recommended chondrite column
+spider:ree-boynton-1984	Lu	0.0322	0.0322	0.0	Boynton 1984, Table 3.3, PDF page 29, recommended chondrite column
+spider:ree-evensen-1978	La	0.2446	0.2446	0.0	Evensen et al. 1978, Table 3, PDF page 5, CI average, manually transcribed; Tb printed 0.3745, corrected using combined abundance 0.1531 × 0.2446
+spider:ree-evensen-1978	Ce	0.6379	0.6379	0.0	Evensen et al. 1978, Table 3, PDF page 5, CI average, manually transcribed; Tb printed 0.3745, corrected using combined abundance 0.1531 × 0.2446
+spider:ree-evensen-1978	Pr	0.09637	0.09637	0.0	Evensen et al. 1978, Table 3, PDF page 5, CI average, manually transcribed; Tb printed 0.3745, corrected using combined abundance 0.1531 × 0.2446
+spider:ree-evensen-1978	Nd	0.4738	0.4738	0.0	Evensen et al. 1978, Table 3, PDF page 5, CI average, manually transcribed; Tb printed 0.3745, corrected using combined abundance 0.1531 × 0.2446
+spider:ree-evensen-1978	Sm	0.154	0.154	0.0	Evensen et al. 1978, Table 3, PDF page 5, CI average, manually transcribed; Tb printed 0.3745, corrected using combined abundance 0.1531 × 0.2446
+spider:ree-evensen-1978	Eu	0.05802	0.05802	0.0	Evensen et al. 1978, Table 3, PDF page 5, CI average, manually transcribed; Tb printed 0.3745, corrected using combined abundance 0.1531 × 0.2446
+spider:ree-evensen-1978	Gd	0.2043	0.2043	0.0	Evensen et al. 1978, Table 3, PDF page 5, CI average, manually transcribed; Tb printed 0.3745, corrected using combined abundance 0.1531 × 0.2446
+spider:ree-evensen-1978	Tb	0.03745	0.03745	0.0	Evensen et al. 1978, Table 3, PDF page 5, CI average, manually transcribed; Tb printed 0.3745, corrected using combined abundance 0.1531 × 0.2446
+spider:ree-evensen-1978	Dy	0.2541	0.2541	0.0	Evensen et al. 1978, Table 3, PDF page 5, CI average, manually transcribed; Tb printed 0.3745, corrected using combined abundance 0.1531 × 0.2446
+spider:ree-evensen-1978	Ho	0.0567	0.0567	0.0	Evensen et al. 1978, Table 3, PDF page 5, CI average, manually transcribed; Tb printed 0.3745, corrected using combined abundance 0.1531 × 0.2446
+spider:ree-evensen-1978	Er	0.166	0.166	0.0	Evensen et al. 1978, Table 3, PDF page 5, CI average, manually transcribed; Tb printed 0.3745, corrected using combined abundance 0.1531 × 0.2446
+spider:ree-evensen-1978	Tm	0.02561	0.02561	0.0	Evensen et al. 1978, Table 3, PDF page 5, CI average, manually transcribed; Tb printed 0.3745, corrected using combined abundance 0.1531 × 0.2446
+spider:ree-evensen-1978	Yb	0.1651	0.1651	0.0	Evensen et al. 1978, Table 3, PDF page 5, CI average, manually transcribed; Tb printed 0.3745, corrected using combined abundance 0.1531 × 0.2446
+spider:ree-evensen-1978	Lu	0.02539	0.02539	0.0	Evensen et al. 1978, Table 3, PDF page 5, CI average, manually transcribed; Tb printed 0.3745, corrected using combined abundance 0.1531 × 0.2446
+spider:ree-anders-grevesse-1989	La	0.2347	0.2347	0.0	Anders & Grevesse 1989, Table 1, PDF page 2, mean CI column, manually transcribed from rendered table and converted from ppb
+spider:ree-anders-grevesse-1989	Ce	0.6032	0.6032	0.0	Anders & Grevesse 1989, Table 1, PDF page 2, mean CI column, manually transcribed from rendered table and converted from ppb
+spider:ree-anders-grevesse-1989	Pr	0.0891	0.0891	0.0	Anders & Grevesse 1989, Table 1, PDF page 2, mean CI column, manually transcribed from rendered table and converted from ppb
+spider:ree-anders-grevesse-1989	Nd	0.4524	0.4524	0.0	Anders & Grevesse 1989, Table 1, PDF page 2, mean CI column, manually transcribed from rendered table and converted from ppb
+spider:ree-anders-grevesse-1989	Sm	0.1471	0.1471	0.0	Anders & Grevesse 1989, Table 1, PDF page 2, mean CI column, manually transcribed from rendered table and converted from ppb
+spider:ree-anders-grevesse-1989	Eu	0.056	0.056	0.0	Anders & Grevesse 1989, Table 1, PDF page 2, mean CI column, manually transcribed from rendered table and converted from ppb
+spider:ree-anders-grevesse-1989	Gd	0.1966	0.1966	0.0	Anders & Grevesse 1989, Table 1, PDF page 2, mean CI column, manually transcribed from rendered table and converted from ppb
+spider:ree-anders-grevesse-1989	Tb	0.0363	0.0363	0.0	Anders & Grevesse 1989, Table 1, PDF page 2, mean CI column, manually transcribed from rendered table and converted from ppb
+spider:ree-anders-grevesse-1989	Dy	0.2427	0.2427	0.0	Anders & Grevesse 1989, Table 1, PDF page 2, mean CI column, manually transcribed from rendered table and converted from ppb
+spider:ree-anders-grevesse-1989	Ho	0.0556	0.0556	0.0	Anders & Grevesse 1989, Table 1, PDF page 2, mean CI column, manually transcribed from rendered table and converted from ppb
+spider:ree-anders-grevesse-1989	Er	0.1589	0.1589	0.0	Anders & Grevesse 1989, Table 1, PDF page 2, mean CI column, manually transcribed from rendered table and converted from ppb
+spider:ree-anders-grevesse-1989	Tm	0.0242	0.0242	0.0	Anders & Grevesse 1989, Table 1, PDF page 2, mean CI column, manually transcribed from rendered table and converted from ppb
+spider:ree-anders-grevesse-1989	Yb	0.1625	0.1625	0.0	Anders & Grevesse 1989, Table 1, PDF page 2, mean CI column, manually transcribed from rendered table and converted from ppb
+spider:ree-anders-grevesse-1989	Lu	0.0243	0.0243	0.0	Anders & Grevesse 1989, Table 1, PDF page 2, mean CI column, manually transcribed from rendered table and converted from ppb

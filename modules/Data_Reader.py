@@ -10,7 +10,6 @@ Design Principles:
        and uniform response schemas across all file types.
 """
 
-import csv
 import json
 import logging
 import math
@@ -21,11 +20,13 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import pandas as pd
 
-# Optional PDF dependency handled gracefully
-try:
-    import pdfplumber
-except ImportError:
-    pdfplumber = None
+from modules.ChemicalIdentity import CANONICAL_ELEMENTS, CANONICAL_OXIDES, SAMPLE_ID_KEYWORDS, parse_chemical_header
+
+from modules.RawReaders import (
+    CSV_ENCODINGS, EMPTY_MARKERS, PDFRows, PDF_TEXT_STRATEGY_SETTINGS,
+    clean_pdf_raw_table, extract_raw_tables_from_pdf, read_delimited_file_raw,
+    read_spreadsheet_sheets_raw, sniff_csv_delimiter,
+)
 
 
 # =====================================================================
@@ -39,14 +40,9 @@ logger.addHandler(logging.NullHandler())
 MAX_FILE_MB: int = 50
 MAX_HEADER_SCAN_ROWS: int = 15
 
-CSV_ENCODINGS: Tuple[str, ...] = ("utf-8-sig", "utf-8", "utf-16", "cp1252", "cp1256", "latin-1")
-
-# Standard empty cell representations (excluding geochemical censored markers!)
-EMPTY_MARKERS = {"", "nan", "NaN", "NAN", "null", "NULL", "None", "NA", "N/A", "n/a", "-"}
-
 # Geochemical censored / below-detection-limit markers (MUST be preserved for user review)
-CENSORED_KEYWORDS = {"bdl", "b.d.l.", "nd", "n.d.", "dl", "<dl", "<lod", "lod"}
-CENSORED_REGEX = re.compile(r"^\s*[<>≤≥]\s*\d+([.,]\d+)?\s*$", re.IGNORECASE)
+CENSORED_KEYWORDS = {"<", "<=", "≤", "bdl", "b.d.l.", "nd", "n.d.", "dl", "<dl", "<lod", "lod"}
+CENSORED_REGEX = re.compile(r"^\s*(?:<=|>=|[<>≤≥])\s*[+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?\s*$", re.IGNORECASE)
 
 # Numeric pattern (strictly matches clean integers/floats without leading zero IDs like '001')
 STRICT_NUMBER_REGEX = re.compile(r"^[+-]?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$")
@@ -89,60 +85,6 @@ MAGIC_SIGNATURES: List[Tuple[bytes, str]] = [
     (b"PK\x03\x04", "zip_container"),      # XLSX, XLSM, ODS (ZIP-based XML)
     (b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1", "ole_container"),  # Legacy XLS
 ]
-
-# Canonical Major Oxides in Geochemistry
-CANONICAL_OXIDES: Dict[str, str] = {
-    "sio2": "SiO2",
-    "tio2": "TiO2",
-    "al2o3": "Al2O3",
-    "fe2o3": "Fe2O3",
-    "fe2o3t": "Fe2O3T",
-    "feot": "FeOT",
-    "feo": "FeO",
-    "mno": "MnO",
-    "mgo": "MgO",
-    "cao": "CaO",
-    "na2o": "Na2O",
-    "k2o": "K2O",
-    "p2o5": "P2O5",
-    "cr2o3": "Cr2O3",
-    "nio": "NiO",
-    "bao": "BaO",
-    "sro": "SrO",
-    "zro2": "ZrO2",
-    "so3": "SO3",
-    "h2o": "H2O",
-    "h2o+": "H2O+",
-    "h2o-": "H2O-",
-    "co2": "CO2",
-    "loi": "LOI",
-    "total": "Total",
-    "sum": "Total",
-}
-
-# Canonical Chemical Elements (Periodic Table)
-CANONICAL_ELEMENTS: Dict[str, str] = {
-    el.lower(): el for el in [
-        "H", "He", "Li", "Be", "B", "C", "N", "O", "F", "Ne",
-        "Na", "Mg", "Al", "Si", "P", "S", "Cl", "Ar", "K", "Ca",
-        "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn",
-        "Ga", "Ge", "As", "Se", "Br", "Kr", "Rb", "Sr", "Y", "Zr",
-        "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn",
-        "Sb", "Te", "I", "Xe", "Cs", "Ba", "La", "Ce", "Pr", "Nd",
-        "Pm", "Sm", "Eu", "Gd", "Tb", "Dy", "Ho", "Er", "Tm", "Yb",
-        "Lu", "Hf", "Ta", "W", "Re", "Os", "Ir", "Pt", "Au", "Hg",
-        "Tl", "Pb", "Bi", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th",
-        "Pa", "U"
-    ]
-}
-
-# Common Sample Identifier column keywords
-SAMPLE_ID_KEYWORDS = {
-    "sample", "sampleid", "sample_id", "sample no", "sample_no", "samplename",
-    "sample_name", "id", "name", "code", "specimen", "label", "station",
-    "hole_id", "holeid", "dhh", "نمونه", "نام نمونه", "کد نمونه", "شماره نمونه"
-}
-
 
 # =====================================================================
 # 1. STANDARDIZED RESPONSE BUILDERS & ERROR SANITIZATION
@@ -399,54 +341,6 @@ def validate_input_file(file_path: str) -> Dict[str, Any]:
 # 3. GEOCHEMICAL HEADER & ELEMENT RECOGNITION ENGINE (MODULE 5 CORE)
 # =====================================================================
 
-def parse_chemical_header(raw_header: str) -> Dict[str, Optional[str]]:
-    """
-    Analyze a column name to detect if it represents an oxide, trace element, or sample ID.
-    Normalizes variations like 'Si_O2', 'SIO2 (%)', 'sio2_wt%', 'La_ppm', 'Ba (ug/g)'.
-    """
-    original = str(raw_header).strip()
-    if not original:
-        return {"original": original, "normalized": "col", "category": "unknown", "unit": None}
-
-    # Check if it is a Sample ID column
-    clean_lower = re.sub(r"[\s_\-]+", " ", original.lower()).strip()
-    if clean_lower in SAMPLE_ID_KEYWORDS or any( clean_lower.startswith(k + " ") for k in ("sample", "id", "کد", "نام") ):
-        return {"original": original, "normalized": original, "category": "sample_id", "unit": None}
-
-    # Extract explicit unit if present: ppm, ppb, wt%, %, ug/g, mg/kg
-    unit_match = re.search(r"(?:\b|_|\(|\s)(wt\.?\s*%|%|ppm|ppb|ug/g|µg/g|mg/kg|g/t)(?:\b|\)|\s|$)", original, re.IGNORECASE)
-    detected_unit = unit_match.group(1).lower().replace(" ", "") if unit_match else None
-    if detected_unit in ("wt%", "wt.%"):
-        detected_unit = "%"
-
-    # Strip units, brackets, and separators to isolate chemical token
-    token = original
-    if unit_match:
-        token = token[:unit_match.start()] + token[unit_match.end():]
-    token = re.sub(r"[\(\)\[\]\{\}_\-\s\.]+", "", token)
-
-    # Check against canonical oxides (e.g., Si_O2 -> sio2 -> SiO2)
-    token_lower = token.lower()
-    if token_lower in CANONICAL_OXIDES:
-        norm_name = CANONICAL_OXIDES[token_lower]
-        unit = detected_unit or ("%" if norm_name != "Total" else "%")
-        return {"original": original, "normalized": norm_name, "category": "oxide", "unit": unit}
-
-    # Check against canonical chemical elements (e.g., La_ppm -> La)
-    if token_lower in CANONICAL_ELEMENTS:
-        norm_name = CANONICAL_ELEMENTS[token_lower]
-        unit = detected_unit or "ppm"
-        return {"original": original, "normalized": norm_name, "category": "element", "unit": unit}
-
-    # Handle element + atomic mass isotopes or suffixes like 'Pb206', 'Fe_tot'
-    el_prefix_match = re.match(r"^([A-Za-z]{1,2})(?:\d+|\b)", token)
-    if el_prefix_match and el_prefix_match.group(1).lower() in CANONICAL_ELEMENTS and detected_unit:
-        norm_name = CANONICAL_ELEMENTS[el_prefix_match.group(1).lower()]
-        return {"original": original, "normalized": norm_name, "category": "element", "unit": detected_unit}
-
-    return {"original": original, "normalized": original, "category": "other", "unit": detected_unit}
-
-
 def score_row_as_geochemical_header(row_values: List[Any]) -> int:
     """
     Calculate a confidence score indicating how likely a row is the true table header.
@@ -690,64 +584,6 @@ def structure_geochemical_dataframe(raw_df: pd.DataFrame, header_idx: Optional[i
 # 5. TABULAR READERS: CSV, EXCEL, LIBREOFFICE, ONLYOFFICE (MODULE 5)
 # =====================================================================
 
-def sniff_csv_delimiter(sample_text: str, ext: str) -> str:
-    """Detect delimiter reliably for CSV/TSV/TXT files."""
-    try:
-        dialect = csv.Sniffer().sniff(sample_text, delimiters=[",", ";", "\t", "|"])
-        return dialect.delimiter
-    except csv.Error:
-        return {".tsv": "\t", ".psv": "|"}.get(ext, ",")
-
-
-def read_delimited_file_raw(path: Path, delimiter: Optional[str] = None, encoding: Optional[str] = None, nrows: Optional[int] = None) -> Tuple[pd.DataFrame, str, str]:
-    """
-    Read CSV/TSV/TXT as raw strings (header=None, dtype=str) using fallback encodings
-    including cp1256 for Persian support.
-    """
-    last_decode_error: Optional[Exception] = None
-
-    for selected_encoding in ([encoding] if encoding else CSV_ENCODINGS):
-        try:
-            with path.open("r", encoding=selected_encoding, errors="strict") as f:
-                sample = f.read(4096)
-                while f.read(65536):
-                    pass
-            selected_delimiter = delimiter or sniff_csv_delimiter(sample, path.suffix.lower())
-            df = pd.read_csv(
-                path,
-                sep=selected_delimiter,
-                header=None,
-                dtype=str,
-                keep_default_na=False,
-                encoding=selected_encoding,
-                engine="c",
-                nrows=nrows,
-            )
-            return df, selected_encoding, selected_delimiter
-        except UnicodeError as decode_err:
-            last_decode_error = decode_err
-            continue
-
-    if encoding:
-        raise ValueError(f"The file cannot be decoded using {encoding}. Choose another encoding in the text import preview.") from last_decode_error
-    raise ValueError(f"Unable to decode text file with supported encodings: {last_decode_error}")
-
-
-def read_spreadsheet_sheets_raw(path: Path) -> Dict[str, pd.DataFrame]:
-    """
-    Read all sheets from Excel (.xlsx, .xls) or OpenDocument (.ods) as raw string DataFrames.
-    """
-    # pandas detects BIFF, OOXML and ODS by content. An OOXML workbook with
-    # a legacy .xls suffix must not be forced through the BIFF-only xlrd reader.
-    return pd.read_excel(
-        path,
-        sheet_name=None,  # Read all sheets so none are silently ignored
-        header=None,
-        dtype=str,
-        keep_default_na=False,
-    )
-
-
 def imported_table(index, columns, records, metadata, warnings):
     """Represent a table the same way for workbooks and PDFs."""
     return {
@@ -827,52 +663,6 @@ def handle_tabular_data(file_path: str, file_kind: str = "spreadsheet", delimite
 # =====================================================================
 # 6. OPTIMIZED PDF TABLE EXTRACTOR (MODULE 6)
 # =====================================================================
-
-PDF_TEXT_STRATEGY_SETTINGS = {
-    "vertical_strategy": "text",
-    "horizontal_strategy": "text",
-    "snap_tolerance": 4,
-    "intersection_tolerance": 4,
-}
-
-
-def clean_pdf_raw_table(table: List[List[Any]]) -> List[List[str]]:
-    """Clean cell strings and discard blank rows from a raw pdfplumber table."""
-    cleaned_rows: List[List[str]] = []
-    for row in table:
-        if not row:
-            continue
-        norm_row = [" ".join(str(cell).split()) if cell is not None else "" for cell in row]
-        if any(cell not in EMPTY_MARKERS for cell in norm_row):
-            cleaned_rows.append(norm_row)
-    return cleaned_rows
-
-
-# Each page keeps its tables in reading order, including pages with no tables.
-PDFRows = List[List[str]]
-
-
-def extract_raw_tables_from_pdf(path: Path) -> List[List[PDFRows]]:
-    """Try ruled tables first and fall back to text alignment on each page."""
-    if pdfplumber is None:
-        raise ImportError("pdfplumber is required for PDF table extraction.")
-
-    pages = []
-    with pdfplumber.open(path) as pdf:
-        for page in pdf.pages:
-            for settings in (None, PDF_TEXT_STRATEGY_SETTINGS):
-                tables = [clean_pdf_raw_table(table) for table in page.extract_tables(settings)]
-                tables = [rows for rows in tables if rows]
-                if tables:
-                    break
-            for rows in tables:
-                header = rows[0]
-                if len(header) >= 3 and [cell.casefold() for cell in header[:3]] == ["name color", "symbol", ""]:
-                    header[:3] = ["name", "color", "symbol"]
-            # A one-row table can be the last row of a previous page's table.
-            pages.append(tables)
-    return pages
-
 
 def merge_multipage_pdf_tables(pages: List[List[PDFRows]], warnings: List[str]) -> List[Tuple[List[int], PDFRows, int]]:
     """Join continuations; independent schemas stay in independent datasets."""

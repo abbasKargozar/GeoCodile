@@ -11,6 +11,43 @@ from modules.Harker import Line2D, available_fonts, prepare_harker, prepare_inde
 
 
 class HarkerTests(unittest.TestCase):
+    def test_grid_settings_are_used_in_svg_export(self):
+        payload = {"columns": ["SiO2", "MgO"], "rows": [{"SiO2": 50, "MgO": 5}],
+                   "x": "SiO2", "ys": ["MgO"], "basis": "raw",
+                   "settings": {"format": "svg", "grid": True, "grid_color": "#123456", "grid_width": 2,
+                                "grid_style": "dashed", "ticks": "in"}}
+        svg = base64.b64decode(render_harker(payload)["image"]).decode()
+        self.assertIn("#123456", svg)
+        self.assertIn("stroke-dasharray", svg)
+        payload["settings"]["grid"] = False
+        self.assertNotIn("#123456", base64.b64decode(render_harker(payload)["image"]).decode())
+        payload["settings"]["ticks"] = "invalid"
+        with self.assertRaisesRegex(ValueError, "axis or grid"):
+            render_harker(payload)
+
+    def test_trace_axes_render_reported_values_and_panel_exclusions(self):
+        for element in ("Zr", "Th", "Nb", "Y", "Yb", "Cr", "Ni"):
+            with self.subTest(element=element):
+                payload = {"columns": [element, "La (ppm)", "MgO"], "rows": [
+                    {element: 100, "La (ppm)": 12, "MgO": 4},
+                    {element: 110, "La (ppm)": "<2", "MgO": 5}],
+                    "x": element, "ys": ["La (ppm)", "MgO"], "trace": True,
+                    "basis": "raw", "include_audit": True, "settings": {"format": "svg"}}
+                result = render_harker(payload)
+                self.assertEqual([panel["plotted"] for panel in result["diagnostics"]], [1, 2])
+                self.assertEqual(result["audit"]["samples"][0]["panels"]["La (ppm)"]["x"], 100)
+                self.assertEqual(result["audit"]["unit"]["MgO"], "wt.%")
+                self.assertIn(f"{element} (ppm)", base64.b64decode(result["image"]).decode())
+
+    def test_trace_rejects_wrong_units_and_normalization(self):
+        payload = {"columns": ["Zr (ppb)", "MgO"], "rows": [{"Zr (ppb)": 100, "MgO": 4}],
+                   "x": "Zr (ppb)", "ys": ["MgO"], "trace": True}
+        with self.assertRaisesRegex(ValueError, "must be in ppm"):
+            prepare_harker(payload)
+        payload.update(columns=["Zr", "MgO"], x="Zr", basis="anhydrous")
+        with self.assertRaisesRegex(ValueError, "as reported"):
+            prepare_harker(payload)
+
     def test_index_preview_matches_rendered_calculation_and_exclusions(self):
         payload = {"columns": ["MgO", "FeO", "SiO2"], "rows": [
             {"MgO": 8, "FeO": 5, "SiO2": 50}, {"MgO": None, "FeO": 5, "SiO2": 60}],
@@ -179,6 +216,30 @@ class HarkerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "dpi"):
             render_harker(payload)
 
+    def test_bold_italic_in_svg_export(self):
+        payload = {"columns": ["SiO2", "MgO"], "rows": [{"SiO2": 50, "MgO": 8}],
+                   "x": "SiO2", "ys": ["MgO"], "settings": {"format": "svg", "font_bold": True,
+                   "font_italic": True, "title": "Styled title"}}
+        with matplotlib.rc_context({"svg.fonttype": "none"}):
+            svg = base64.b64decode(render_harker(payload)["image"]).decode()
+        title = next(line for line in svg.splitlines() if "Styled title" in line)
+        self.assertIn("italic", title)
+        self.assertIn("700", title)
+        payload["settings"].update({"title_bold": False, "title_italic": False, "x_label": "Custom X",
+                                    "x_label_bold": False, "x_label_italic": True,
+                                    "y_axes": {"MgO": {"label": "Custom Y", "label_bold": True, "label_italic": False}}})
+        with matplotlib.rc_context({"svg.fonttype": "none"}):
+            svg = base64.b64decode(render_harker(payload)["image"]).decode()
+        title = next(line for line in svg.splitlines() if "Styled title" in line)
+        x_label = next(line for line in svg.splitlines() if "Custom X" in line)
+        y_label = next(line for line in svg.splitlines() if "Custom Y" in line)
+        self.assertNotIn("italic", title)
+        self.assertNotIn("700", title)
+        self.assertIn("italic", x_label)
+        self.assertNotIn("700", x_label)
+        self.assertIn("700", y_label)
+        self.assertNotIn("italic", y_label)
+
     def test_system_fonts_and_grouped_legend(self):
         fonts = available_fonts(refresh=True)
         self.assertIn("DejaVu Sans", fonts)
@@ -230,6 +291,18 @@ class HarkerTests(unittest.TestCase):
         payload["settings"]["legend_width"] = 0.1
         with self.assertRaisesRegex(ValueError, "legend_width"):
             render_harker(payload)
+
+    def test_legend_background_and_border_in_export(self):
+        payload = {"columns": ["SiO2", "MgO", "Group"], "rows": [{"SiO2": 50, "MgO": 8, "Group": "Basalt"}],
+                   "x": "SiO2", "ys": ["MgO"], "settings": {"format": "svg", "legend_column": "Group",
+                   "legend_background_color": "#123456", "legend_border_color": "#abcdef", "legend_border_width": 2}}
+        svg = base64.b64decode(render_harker(payload)["image"]).decode()
+        self.assertIn("#123456", svg)
+        self.assertIn("#abcdef", svg)
+        payload["settings"].update(legend_background=False, legend_border=False)
+        svg = base64.b64decode(render_harker(payload)["image"]).decode()
+        self.assertNotIn("#123456", svg)
+        self.assertNotIn("#abcdef", svg)
 
     def test_edited_legend_label_and_font_in_export(self):
         payload = {"columns": ["SiO2", "MgO", "Group"], "rows": [
@@ -318,6 +391,7 @@ class HarkerTests(unittest.TestCase):
                    "x": "SiO2", "ys": ["MgO", "CaO"], "settings": {"interactive": True}}
         regions = render_harker(payload)["edit_regions"]
         self.assertEqual([region.get("column") for region in regions if region["section"] == "y-axes"], ["MgO", "CaO"])
+        self.assertEqual([region.get("column") for region in regions if region["section"] == "panel"], ["MgO", "CaO"])
         self.assertEqual(sum(region["section"] == "x-axis" for region in regions), 2)
         self.assertTrue(any(region["section"] == "title" for region in regions))
         self.assertTrue(all(len(region["bounds"]) == 4 for region in regions))

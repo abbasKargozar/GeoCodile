@@ -12,6 +12,7 @@ function workspace(fetchError = null, withGrid = false) {
     children = [];
     listeners = {};
     attributes = {};
+    dataset = {};
     style = {};
     classList = {toggle() {}};
     set textContent(value) { this.text = value; this.children = []; }
@@ -79,9 +80,9 @@ function workspace(fetchError = null, withGrid = false) {
     addEventListener: (name, callback) => { actions[name] = callback; }
   });
   page.window = page;
-  for (const script of ["SheetEdits", "GridSelection", "ImportTables", "SymbolLibrary", "AppCore"]) {
+  for (const script of ["SheetEdits", "SheetOperations", "GridSelection", "ImportTables", "ImportService", "ProjectPersistence", "SymbolLibrary", "DatasetState", "LogService", "LogView", "AppCore"]) {
     let source = fs.readFileSync(path.join(__dirname, "..", "Script", script + ".js"), "utf8");
-    if (script === "AppCore") source = source.replace(/\}\)\(\);\s*$/, "window.testSubset = {openSelectionTableDialog, openSymbolPicker, openGridMenu, dispatchAppAction, addGridColumn, moveGridItem, buildProjectPayload, Logger, setFilter(value) { gridSearchTerm = value; }, setView(rows, keys) { visibleRowIndices = rows; selectedCells.clear(); for (const key of keys) selectedCells.add(key); }, selectHeader(rows, targets) { visibleRowIndices = rows; gridSelection.setView(rows, APP_STATE.columns); for (const [index, target] of targets.entries()) gridSelection.select(target, {additive: index > 0}); }, state: APP_STATE}; })();");
+    if (script === "AppCore") source = source.replace(/\}\)\(\);\s*$/, "window.testSubset = {openSelectionTableDialog, openSymbolPicker, openGridMenu, dispatchAppAction, addGridColumn, moveGridItem, buildProjectPayload, plotDataProvider, datasetAt(index) { return DATASETS[index]; }, Logger, setFilter(value) { gridSearchTerm = value; }, setView(rows, keys) { setVisibleRowIndices(rows); selectedCells.clear(); for (const key of keys) selectedCells.add(key); }, selectHeader(rows, targets) { setVisibleRowIndices(rows); gridSelection.setView(rows, APP_STATE.columns); for (const [index, target] of targets.entries()) gridSelection.select(target, {additive: index > 0}); }, state: APP_STATE}; })();");
     vm.runInContext(source, page);
   }
   actions["geocodile:action"]({detail: {action: "file:import-data"}});
@@ -90,8 +91,28 @@ function workspace(fetchError = null, withGrid = false) {
     payload = result;
     return input.listeners.change({target: {files: [{name, size: 12}]}});
   }
-  return {strip, open, empty, search, document, nodes, selected, load, form, dialog, summary, logs, grid, documentListeners, subsetForm, subsetDialog, tableName, selectedOption, visibleOption, symbolDialog, symbolOptions, symbolExtra, testSubset: page.testSubset};
+  return {page, strip, open, empty, search, document, nodes, selected, load, form, dialog, summary, logs, grid, documentListeners, subsetForm, subsetDialog, tableName, selectedOption, visibleOption, symbolDialog, symbolOptions, symbolExtra, testSubset: page.testSubset};
 }
+
+test("calculation results remain available as a table after log restore", () => {
+  const {nodes, testSubset} = workspace();
+  const stream = new nodes["cnt-log-calcs"].constructor();
+  nodes["logs-console-stream"] = stream;
+  const audit = {dataset: "Rocks", table: {columns: ["Sample", "SiO2"], rows: [{Sample: "A", SiO2: 50}]}};
+  testSubset.Logger.log("CALC", "TAS", "Normalized", null, audit);
+  const saved = testSubset.Logger.entries.slice();
+  testSubset.Logger.clear();
+  testSubset.Logger.restore(saved);
+  const resultEntry = stream.children.at(-1);
+  const tableDetails = resultEntry.children.find(child => child.children?.[0]?.textContent === "Normalized data snapshot (1 samples)");
+  assert.ok(tableDetails);
+  assert.equal(tableDetails.children[1].children[1].textContent, "Export table");
+  assert.equal(tableDetails.children[1].children[2].textContent, "Add to Sheet");
+  assert.equal(testSubset.Logger.entries.at(-1).audit.table.rows[0].SiO2, 50);
+  tableDetails.children[1].children[2].click();
+  assert.equal(testSubset.datasetAt(0).datasetName, "Rocks · TAS normalized");
+  assert.equal(testSubset.state.rows[0].SiO2, 50);
+});
 
 test("project restores all sheets, active sheet and recorded logs", async () => {
   const {load, strip, testSubset} = workspace();
@@ -107,6 +128,91 @@ test("project restores all sheets, active sheet and recorded logs", async () => 
   assert.equal(saved.datasets.length, 2);
   assert.equal(saved.active_dataset, 1);
   assert.ok(saved.logs.some(entry => entry.message === "Original warning" && entry.time === "original time"));
+});
+
+test("project import validates plot data before adding sheets and binds plots to imported sheets", async () => {
+  const {page, load, strip, testSubset} = workspace();
+  const calls = [];
+  page.PlotWorkspace = {
+    validateProject(plots, sources) { calls.push(["validate", plots, sources]); if (plots.version === 2) throw new Error("Unsupported plot version"); },
+    restoreProject(plots, options) { calls.push(["restore", plots, options]); return plots.items.length; },
+    saveProject(sourceIndex, count) { return {version: 1, active: null, items: [], sourceIndex: sourceIndex(testSubset.datasetAt(1)), count}; }
+  };
+  const sheet = name => ({datasetName: name, columns: ["La"], rows: [{La: 1}], committed: true});
+  await load("first.clutch", {file_kind: "clutch", project: {datasets: [sheet("Existing")], plots: {version: 1, items: []}}});
+  const plots = {version: 1, active: null, items: []};
+  await load("second.clutch", {file_kind: "clutch", project: {datasets: [sheet("Imported")], plots}});
+  assert.equal(strip.children.length, 2);
+  const options = calls.filter(call => call[0] === "restore")[1][2];
+  assert.equal(options.sources.length, 1);
+  assert.equal(options.sources[0], testSubset.datasetAt(1));
+  assert.equal(options.providerFor(options.sources[0])().name, "Imported");
+  assert.equal(testSubset.buildProjectPayload().plots.sourceIndex, 1);
+  await load("future.clutch", {file_kind: "clutch", project: {datasets: [sheet("Rejected")], plots: {version: 2, items: []}}});
+  assert.equal(strip.children.length, 2);
+  assert.ok(testSubset.Logger.entries.some(entry => entry.level === "ERROR" && entry.message.includes("Unsupported plot version")));
+});
+
+test("plot data providers stay bound to their source sheet and visible rows", async () => {
+  const {load, strip, testSubset} = workspace();
+  const project = {datasets: [
+    {datasetName: "A", columns: ["SiO2"], rows: [{SiO2: 50}, {SiO2: 60}], committed: true},
+    {datasetName: "B", columns: ["MgO"], rows: [{MgO: 8}], committed: false}
+  ], active_dataset: 0, plots: {active: -1, items: []}};
+  await load("project.clutch", {file_kind: "clutch", project});
+  const sourceA = testSubset.datasetAt(0), sourceB = testSubset.datasetAt(1);
+  const providerA = testSubset.plotDataProvider(sourceA), providerB = testSubset.plotDataProvider(sourceB);
+  testSubset.setView([1], []);
+  const snapshotA = providerA();
+  assert.equal(snapshotA.sourceActive, true);
+  assert.equal(snapshotA.rows[0].SiO2, 60);
+  assert.equal(snapshotA.isCurrent(), true);
+  testSubset.setView([0], []);
+  assert.equal(snapshotA.isCurrent(), false);
+  strip.children[1].children[0].click();
+  testSubset.setView([0], []);
+  const inactiveA = providerA(), activeB = providerB();
+  assert.equal(inactiveA.name, "A");
+  assert.equal(inactiveA.sourceActive, false);
+  assert.equal(inactiveA.sourceMissing, false);
+  assert.equal(inactiveA.rows.length, 0);
+  assert.equal(inactiveA.allRows.length, 0);
+  assert.equal(inactiveA.columns.includes("MgO"), false);
+  assert.equal(inactiveA.committed, true);
+  assert.equal(inactiveA.selectSamples([0]), false);
+  assert.equal(activeB.name, "B");
+  assert.equal(activeB.rows[0].MgO, 8);
+  assert.equal(activeB.committed, false);
+  assert.equal(snapshotA.isCurrent(), false);
+  strip.children[0].children[1].click();
+  const closedA = providerA();
+  assert.equal(closedA.sourceMissing, true);
+  assert.equal(closedA.sourceActive, false);
+  assert.equal(closedA.rows.length, 0);
+  assert.equal(closedA.columns.length, 0);
+  assert.equal(providerB().rows[0].MgO, 8);
+});
+
+test("returning to the same sheet or filter does not revive an old plot snapshot", async () => {
+  const {load, strip, testSubset} = workspace();
+  await load("project.clutch", {file_kind: "clutch", project: {datasets: [
+    {datasetName: "A", columns: ["SiO2"], rows: [{SiO2: 50}, {SiO2: 60}], committed: true},
+    {datasetName: "B", columns: ["MgO"], rows: [{MgO: 8}], committed: true}
+  ], active_dataset: 0, plots: {active: -1, items: []}}});
+  const provider = testSubset.plotDataProvider(testSubset.datasetAt(0));
+  testSubset.setView([0], []);
+  const beforeFilter = provider();
+  testSubset.setView([1], []);
+  testSubset.setView([0], []);
+  assert.equal(beforeFilter.isCurrent(), false);
+  assert.equal(beforeFilter.isViewCurrent(), false);
+  const beforeSwitch = provider();
+  strip.children[1].children[0].click();
+  strip.children[0].children[0].click();
+  testSubset.setView([0], []);
+  assert.equal(beforeSwitch.isCurrent(), false);
+  assert.equal(beforeSwitch.isViewCurrent(), false);
+  assert.equal(provider().isCurrent(), true);
 });
 
 test("add legend and custom columns, rows and reorder them with undo", async () => {
@@ -150,6 +256,8 @@ test("log counters and alert badge track, restore and clear recorded events", ()
   const {nodes, testSubset} = workspace();
   const logger = testSubset.Logger;
   logger.log("WARN", "TEST", "warning");
+  assert.equal(nodes["badge-logs-alert"].textContent, "1");
+  assert.equal(nodes["badge-logs-alert"].hidden, false);
   logger.log("ERROR", "TEST", "error");
   logger.log("CALC", "HARKER", "calculation");
   assert.equal(nodes["cnt-log-warnings"].textContent, "1");
@@ -164,6 +272,23 @@ test("log counters and alert badge track, restore and clear recorded events", ()
   logger.restore(entries);
   assert.equal(nodes["cnt-log-calcs"].textContent, "1");
   assert.equal(nodes["badge-logs-alert"].textContent, "2");
+});
+
+test("resolving a plot error removes only that log entry", () => {
+  const {nodes, testSubset} = workspace();
+  const logger = testSubset.Logger;
+  const recovered = logger.log("ERROR", "HARKER", "Confirm the dataset");
+  const unrelated = logger.log("ERROR", "HARKER", "Another plot failed");
+  logger.log("WARN", "TEST", "Other warning");
+  logger.resolve([recovered]);
+  assert.equal(nodes["cnt-log-errors"].textContent, "1");
+  assert.equal(logger.entries.includes(recovered), false);
+  assert.equal(logger.entries.includes(unrelated), true);
+  assert.equal(nodes["cnt-log-warnings"].textContent, "1");
+  assert.equal(nodes["badge-logs-alert"].textContent, "2");
+  logger.resolve([unrelated]);
+  assert.equal(nodes["badge-logs-alert"].textContent, "1");
+  assert.equal(nodes["badge-logs-alert"].hidden, false);
 });
 
 test("choose letters and Roman numerals without overwriting numbered symbols", async () => {

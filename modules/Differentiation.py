@@ -11,7 +11,7 @@ DEFINITIONS = {
     "solidification": ("100 MgO / (MgO + FeO + Fe2O3 + Na2O + K2O)", ("MgO", "FeO", "Fe2O3", "Na2O", "K2O")),
     "simpson_felsic": ("100 (Na2O + K2O) / (CaO + Na2O + K2O)", ("CaO", "Na2O", "K2O")),
     "simpson_mafic": ("100 (FeO + Fe2O3) / (MgO + FeO + Fe2O3)", ("MgO", "FeO", "Fe2O3")),
-    "cia": ("100 Al2O3(mol) / (Al2O3(mol) + CaO*(mol) + Na2O(mol) + K2O(mol)); CaO* = min(CaO - 3.33 P2O5, Na2O) in moles", ("Al2O3", "CaO", "Na2O", "K2O", "P2O5")),
+    "cia": ("100 Al2O3(mol) / (Al2O3(mol) + CaO*(mol) + Na2O(mol) + K2O(mol))", ("Al2O3", "Na2O", "K2O")),
     "larsen": ("100 (SiO2/3 + K2O - MgO - CaO* - FeO*) / sum(Larsen components)", ("SiO2", "Al2O3", "FeO", "Fe2O3", "MnO", "MgO", "CaO", "BaO", "SrO", "Na2O", "K2O")),
     "di": ("Qz + Or + Ab + Ne + Lc + Kp (provided normative mineral wt.%)", ("Qz", "Or", "Ab", "Ne", "Lc", "Kp")),
 }
@@ -68,17 +68,21 @@ def calculate_index(name, sample):
             value = ratio(total, used["MgO"] + (total if name == "fe_star" else 0))
         elif name == "cia":
             aluminum = used["Al2O3"] / 101.9613
-            calcium = used["CaO"] / 56.0774
             sodium = used["Na2O"] / 61.97894
             potassium = used["K2O"] / 94.196
-            phosphorus = used["P2O5"] / 141.9445
-            corrected_calcium = calcium - (10 / 3) * phosphorus
-            if corrected_calcium < 0:
-                raise ValueError("Phosphate correction exceeds total CaO; review P2O5 and CaO.")
-            silicate_calcium = min(corrected_calcium, sodium)
+            if "CaO_silicate" in sample:
+                silicate_calcium = oxide("CaO_silicate") / 56.0774
+                details = {"silicate_cao_moles": silicate_calcium, "method": "User-provided silicate CaO; its determination and suitability must be independently verified."}
+            else:
+                calcium = oxide("CaO") / 56.0774
+                phosphorus = oxide("P2O5") / 141.9445
+                corrected_calcium = calcium - (10 / 3) * phosphorus
+                if corrected_calcium < 0:
+                    raise ValueError("Phosphate correction exceeds total CaO; review P2O5 and CaO.")
+                silicate_calcium = min(corrected_calcium, sodium)
+                details = {"phosphate_corrected_cao_moles": corrected_calcium, "estimated_silicate_cao_moles": silicate_calcium,
+                           "method": "McLennan (1993): phosphate correction and min(CaO, Na2O); CaO* is estimated"}
             value = ratio(aluminum, aluminum + silicate_calcium + sodium + potassium, 100)
-            details = {"phosphate_corrected_cao_moles": corrected_calcium, "estimated_silicate_cao_moles": silicate_calcium,
-                       "method": "McLennan (1993): phosphate correction and min(CaO, Na2O); CaO* is estimated"}
             iron_method = None
         elif name == "larsen":
             iron = used["FeO"] + 0.9 * used["Fe2O3"] + used["MnO"]

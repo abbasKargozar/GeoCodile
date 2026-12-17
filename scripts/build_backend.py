@@ -15,11 +15,21 @@ command = [
     sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onefile",
     "--name", "geocodile-backend", "--collect-all", "pyrolite",
     "--collect-all", "periodictable", "--collect-all", "mpltern",
+    "--collect-all", "cairosvg", "--collect-all", "cairocffi",
     "--hidden-import", "uvicorn.logging", "--hidden-import", "uvicorn.loops.auto",
     "--hidden-import", "uvicorn.protocols.http.auto", "--hidden-import", "uvicorn.lifespan.on",
+    "--hidden-import", "matplotlib.backends.backend_pdf", "--hidden-import", "matplotlib.backends.backend_svg",
 ]
-for item in ("index.html", "Script", "Style"):
+for item in ("index.html", "Script", "Style", "DataBase"):
     command.extend(["--add-data", f"{root / item}{os.pathsep}{item if item != 'index.html' else '.'}"])
+cairo_library = os.environ.get("GEOCODILE_CAIRO_LIBRARY")
+if cairo_library:
+    cairo_path = Path(cairo_library)
+    if not cairo_path.is_file():
+        raise SystemExit(f"Cairo library does not exist: {cairo_path}")
+    command.extend(["--add-binary", f"{cairo_path}{os.pathsep}."])
+elif os.name == "nt":
+    raise SystemExit("Set GEOCODILE_CAIRO_LIBRARY to the path of libcairo-2.dll before building on Windows.")
 command.append(str(root / "desktop_backend.py"))
 subprocess.run(command, cwd=root, check=True)
 suffix = ".exe" if os.name == "nt" else ""

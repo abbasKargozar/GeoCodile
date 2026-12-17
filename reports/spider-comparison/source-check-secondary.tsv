@@ -1,0 +1,35 @@
+standard	element	secondary_value	geocodile_value	unit	relative_difference	source
+spider:morb-pearce-1983	Sr	120	120.0	ppm	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce MORB column
+spider:morb-pearce-1983	K2O	0.15	0.15	wt% oxide	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce MORB column
+spider:morb-pearce-1983	Rb	2	2.0	ppm	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce MORB column
+spider:morb-pearce-1983	Ba	20	20.0	ppm	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce MORB column
+spider:morb-pearce-1983	Th	0.2	0.2	ppm	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce MORB column
+spider:morb-pearce-1983	Ta	0.18	0.18	ppm	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce MORB column
+spider:morb-pearce-1983	Nb	3.5	3.5	ppm	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce MORB column
+spider:morb-pearce-1983	Ce	10	10.0	ppm	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce MORB column
+spider:morb-pearce-1983	P2O5	0.12	0.12	wt% oxide	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce MORB column
+spider:morb-pearce-1983	Zr	90	90.0	ppm	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce MORB column
+spider:morb-pearce-1983	Hf	2.4	2.4	ppm	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce MORB column
+spider:morb-pearce-1983	Sm	3.3	3.3	ppm	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce MORB column
+spider:morb-pearce-1983	TiO2	1.5	1.5	wt% oxide	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce MORB column
+spider:morb-pearce-1983	Y	30	30.0	ppm	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce MORB column
+spider:morb-pearce-1983	Yb	3.4	3.4	ppm	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce MORB column
+spider:org-pearce-1984	K2O	0.4	0.4	wt% oxide	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce ORG column; original Pearce 1984 Table 3 prints Yb 80
+spider:org-pearce-1984	Rb	4	4.0	ppm	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce ORG column; original Pearce 1984 Table 3 prints Yb 80
+spider:org-pearce-1984	Ba	50	50.0	ppm	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce ORG column; original Pearce 1984 Table 3 prints Yb 80
+spider:org-pearce-1984	Th	0.8	0.8	ppm	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce ORG column; original Pearce 1984 Table 3 prints Yb 80
+spider:org-pearce-1984	Ta	0.7	0.7	ppm	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce ORG column; original Pearce 1984 Table 3 prints Yb 80
+spider:org-pearce-1984	Nb	10	10.0	ppm	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce ORG column; original Pearce 1984 Table 3 prints Yb 80
+spider:org-pearce-1984	Ce	35	35.0	ppm	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce ORG column; original Pearce 1984 Table 3 prints Yb 80
+spider:org-pearce-1984	Hf	9	9.0	ppm	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce ORG column; original Pearce 1984 Table 3 prints Yb 80
+spider:org-pearce-1984	Zr	340	340.0	ppm	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce ORG column; original Pearce 1984 Table 3 prints Yb 80
+spider:org-pearce-1984	Sm	9	9.0	ppm	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce ORG column; original Pearce 1984 Table 3 prints Yb 80
+spider:org-pearce-1984	Y	70	70.0	ppm	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce ORG column; original Pearce 1984 Table 3 prints Yb 80
+spider:org-pearce-1984	Yb	8	8.0	ppm	0.0	USGS Open-File Report 88-9, PDF page 10, Pearce ORG column; original Pearce 1984 Table 3 prints Yb 80
+spider:pge-naldrett-duke-1980	Os	0.514	0.514	ppm	0.0	Barnes et al. 1985, Table I, PDF page 4, chondrites, converted from ppb
+spider:pge-naldrett-duke-1980	Ir	0.54	0.54	ppm	0.0	Barnes et al. 1985, Table I, PDF page 4, chondrites, converted from ppb
+spider:pge-naldrett-duke-1980	Ru	0.69	0.69	ppm	0.0	Barnes et al. 1985, Table I, PDF page 4, chondrites, converted from ppb
+spider:pge-naldrett-duke-1980	Rh	0.2	0.2	ppm	0.0	Barnes et al. 1985, Table I, PDF page 4, chondrites, converted from ppb
+spider:pge-naldrett-duke-1980	Pt	1.02	1.02	ppm	0.0	Barnes et al. 1985, Table I, PDF page 4, chondrites, converted from ppb
+spider:pge-naldrett-duke-1980	Pd	0.545	0.545	ppm	0.0	Barnes et al. 1985, Table I, PDF page 4, chondrites, converted from ppb
+spider:pge-naldrett-duke-1980	Au	0.152	0.152	ppm	0.0	Barnes et al. 1985, Table I, PDF page 4, chondrites, converted from ppb

@@ -14,6 +14,10 @@ test("resize handles change dimensions, enforce minimums and stop selection", ()
   };
   const context = vm.createContext({document, GridSelection: class { cells = new Set(); }});
   context.window = context;
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "Script", "DatasetState.js"), "utf8"), context);
+  for (const script of ["LogService", "LogView", "ImportService", "ProjectPersistence", "SheetOperations"]) vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "Script", script + ".js"), "utf8"), context);
+  context.ImportTables = {};
+  context.SheetEdits = {};
   const source = fs.readFileSync(path.join(__dirname, "..", "Script", "AppCore.js"), "utf8")
     .replace(/\}\)\(\);\s*$/, "window.testResizeHandle = resizeHandle; })();");
   vm.runInContext(source, context);

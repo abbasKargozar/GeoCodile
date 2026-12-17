@@ -1,6 +1,6 @@
 # Differentiation and fractionation indices: source review
 
-Mg#, FeO*/MgO, Fe*, SI, Simpson's indices, Larsen, CIA and DI are available as variation-plot actions. CIA uses the McLennan CaO* approximation and requires reported P2O5; Larsen requires all its reported components, including BaO and SrO. DI requires six precomputed normative mineral columns: GeoCodile does not calculate CIPW norms. The server records inputs, formulas, assumptions, intermediate values, and exclusions. Nockolds–Allen remains unimplemented.
+Mg#, FeO*/MgO, Fe*, SI, Simpson's indices, Larsen, CIA and DI are available as variation-plot actions. CIA uses a supplied `CaO_silicate` column in wt.% when present; otherwise it uses the McLennan CaO* approximation and requires reported P2O5. A present but missing or invalid silicate CaO value excludes that row rather than switching methods silently. The supplied value must itself be independently justified. Larsen requires all its reported components, including BaO and SrO. DI requires six precomputed normative mineral columns: GeoCodile does not calculate CIPW norms. The server records inputs, formulas, assumptions, intermediate values, and exclusions. Nockolds–Allen remains unimplemented.
 
 ## Source definitions
 

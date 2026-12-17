@@ -184,5 +184,61 @@
     return {columns, rows, meta, sourceRows};
   }
 
-  window.SheetEdits = { History, position, cellEdit, structureEdit, renameColumn, dimensionEdit, reorder, dragScrollSpeed, parseValue, toTSV, pasteValues, selectionTable };
+  function classifyReplacementValue(value) {
+    if (value == null) return {kind: "missing"};
+    if (typeof value !== "string") return {kind: "other"};
+    const text = value.trim();
+    if (/^(?:|na|n\/a|nan|null|none)$/i.test(text)) return {kind: "missing"};
+    const match = /^\s*(?:<=?|≤)\s*([+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?)\s*$/i.exec(text);
+    if (match) return {kind: "censored", limit: Number(match[1].replace(",", "."))};
+    if (/^(?:<|<=|≤|bdl|b\.d\.l\.|nd|n\.d\.|dl|<\s*dl|<\s*lod|lod)$/i.test(text)) return {kind: "censored"};
+    return {kind: "other"};
+  }
+
+  function replacementPreview(sheet, columns, settings) {
+    const changes = [], unresolved = [], noNumericValues = [], statistics = Object.create(null);
+    for (const column of columns) {
+      if (!sheet.columns.includes(column)) continue;
+      if ([settings.censored, settings.missing].some(method => method === "mean" || method === "median")) {
+        const numbers = sheet.rows.map(row => row[column]).map(value => {
+          if (typeof value === "number") return value;
+          if (typeof value === "string" && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value.trim())) return Number(value);
+          return NaN;
+        }).filter(Number.isFinite).sort((first, second) => first - second);
+        if (numbers.length) {
+          const middle = Math.floor(numbers.length / 2);
+          statistics[column] = {count: numbers.length, mean: numbers.reduce((sum, number) => sum + number / numbers.length, 0),
+            median: numbers.length % 2 ? numbers[middle] : numbers[middle - 1] / 2 + numbers[middle] / 2};
+        }
+      }
+      sheet.rows.forEach((row, index) => {
+        const value = row[column];
+        const classification = classifyReplacementValue(value);
+        let next = value;
+        if (classification.kind === "censored" && settings.censored !== "keep") {
+          if (settings.censored === "missing") next = null;
+          else if (settings.censored === "value") next = settings.censoredValue;
+          else if (settings.censored === "mean" || settings.censored === "median") {
+            if (!statistics[column]) { noNumericValues.push([index, column, value]); return; }
+            next = statistics[column][settings.censored];
+          }
+          else if (settings.censored === "half") {
+            const limit = classification.limit === undefined ? settings.limits[column] : classification.limit;
+            if (Number.isFinite(limit) && limit > 0) next = limit / 2;
+            else { unresolved.push([index, column, value]); return; }
+          }
+        } else if (classification.kind === "missing") {
+          if (settings.missing === "value") next = settings.missingValue;
+          else if (settings.missing === "mean" || settings.missing === "median") {
+            if (!statistics[column]) { noNumericValues.push([index, column, value]); return; }
+            next = statistics[column][settings.missing];
+          }
+        }
+        if (!Object.is(value, next)) changes.push([index, column, next, value]);
+      });
+    }
+    return {changes, unresolved, noNumericValues, statistics};
+  }
+
+  window.SheetEdits = { History, position, cellEdit, structureEdit, renameColumn, dimensionEdit, reorder, dragScrollSpeed, parseValue, toTSV, pasteValues, selectionTable, classifyReplacementValue, replacementPreview };
 })();
